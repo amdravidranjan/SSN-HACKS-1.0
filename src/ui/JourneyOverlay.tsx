@@ -31,12 +31,18 @@ function Kicker({ children, n = 0 }: { children: ReactNode; n?: number }) {
 function Awakening({ active }: { active: boolean }) {
   return (
     <Chapter active={active} className="inset-x-0 top-[24%] flex flex-col items-center px-6 text-center">
-      <Kicker>Scene 01 · The awakening</Kicker>
-      <h2 className="reveal mt-6 max-w-4xl font-serif text-[46px] leading-[0.98] text-ivory text-shadow-world sm:text-[78px]" style={i(1)}>
-        Above the clouds, <em className="text-amber">a civilization waits.</em>
+      <Kicker>
+        {EVENT.host} · {EVENT.dates}
+      </Kicker>
+      <h2 className="reveal mt-6 max-w-4xl font-serif text-[42px] leading-[0.98] text-ivory text-shadow-world sm:text-[72px]" style={i(1)}>
+        A 24-hour hackathon, <em className="text-amber">above the clouds.</em>
       </h2>
+      <p className="reveal mt-5 font-mono text-[11px] tracking-[0.22em] text-ivory/85 uppercase text-shadow-world sm:hidden" style={i(2)}>
+        {EVENT.mode} · Teams of {EVENT.teamSize} · ₹{(EVENT.prizePool / 1000).toFixed(0)}K prizes
+      </p>
       <p className="reveal mt-6 max-w-lg text-[15px] leading-relaxed text-ivory/80 text-shadow-world max-sm:hidden" style={i(2)}>
-        Seven floating islands. One interconnected world built for SSN Hacks 1.0. Follow the journey, or take control and explore.
+        Everything about {EVENT.name} lives on seven floating islands: registration, tracks, schedule, sponsors and prizes. Scroll for the
+        guided tour, or jump straight to any island.
       </p>
       <div className="reveal mt-14 flex flex-col items-center gap-3" style={i(3)}>
         <span className="font-mono text-[10px] tracking-[0.3em] text-ivory/70 uppercase">Scroll to descend</span>
@@ -51,18 +57,21 @@ function Awakening({ active }: { active: boolean }) {
 function Vista({ active }: { active: boolean }) {
   return (
     <Chapter active={active} className="inset-x-0 top-[16%] flex flex-col items-center px-6 text-center">
-      <Kicker>Scene 02 · The discovery</Kicker>
-      <h2 className="reveal mt-5 max-w-3xl font-serif text-[40px] leading-[1] text-ivory text-shadow-world sm:text-[64px]" style={i(1)}>
+      <Kicker>How this site works</Kicker>
+      <h2 className="reveal mt-5 max-w-3xl font-serif text-[36px] leading-[1] text-ivory text-shadow-world sm:text-[60px]" style={i(1)}>
         Seven islands. <br className="sm:hidden" />
-        Seven dimensions of innovation.
+        Each one is a part of the event.
       </h2>
-      <div className="reveal mt-8 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2" style={i(2)}>
+      {/* The legend: metaphor on the left, what it actually means on the right. */}
+      <ul className="reveal mt-7 grid w-full max-w-2xl grid-cols-1 gap-x-10 gap-y-1.5 text-left sm:grid-cols-2 sm:gap-y-2.5" style={i(2)}>
         {ISLANDS.map((isl) => (
-          <span key={isl.id} className="font-mono text-[10px] tracking-[0.22em] text-ivory/70 uppercase text-shadow-world">
-            <span className="text-amber">{isl.code}</span> {isl.short}
-          </span>
+          <li key={isl.id} className="flex items-baseline gap-3 text-shadow-world">
+            <span className="font-mono text-[10px] text-amber">{isl.code}</span>
+            <span className="w-24 shrink-0 font-mono text-[10px] tracking-[0.2em] text-ivory/60 uppercase">{isl.short}</span>
+            <span className="text-[14px] text-ivory">{isl.plain}</span>
+          </li>
         ))}
-      </div>
+      </ul>
     </Chapter>
   )
 }
@@ -188,7 +197,8 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
         {cfg.name}
       </h2>
       <div className="reveal mt-3 font-mono text-[11px] tracking-[0.26em] text-amber uppercase text-shadow-world" style={i(2)}>
-        {cfg.epithet}
+        {cfg.plain}
+        <span className="text-ivory/50 max-sm:hidden"> · {cfg.epithet}</span>
       </div>
       <p className="reveal mt-3 max-w-md text-[15px] leading-relaxed text-ivory/85 text-shadow-world sm:mt-5" style={i(3)}>
         <span className="sm:hidden">{cfg.summaryShort}</span>
@@ -364,7 +374,7 @@ export function ExploreInterface() {
               {cfg.code} / 07 · You have arrived
             </div>
             <div className="mt-3 font-serif text-[56px] leading-none text-ivory text-shadow-world sm:text-[104px]">{cfg.name}</div>
-            <div className="mt-3 font-mono text-[11px] tracking-[0.28em] text-amber uppercase text-shadow-world">{cfg.epithet}</div>
+            <div className="mt-3 font-mono text-[11px] tracking-[0.28em] text-amber uppercase text-shadow-world">{cfg.plain}</div>
           </>
         )}
       </div>

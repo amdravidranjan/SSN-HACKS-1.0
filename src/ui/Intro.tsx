@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
+import { EVENT } from '@/data/event'
 import { useWorld } from '@/state/world'
 import { beginJourney, skipToWorld } from '@/world/navigation'
 import { cx } from './kit'
@@ -57,6 +58,14 @@ export function Intro() {
       </div>
 
       <div className={cx('absolute inset-x-0 top-[50%] flex flex-col items-center px-6 text-center transition-opacity duration-500', started && 'opacity-0')}>
+        <p
+          className={cx(
+            'font-mono text-[10px] tracking-[0.26em] text-ivory/60 uppercase transition-opacity duration-700',
+            lines > 0 ? 'opacity-100' : 'opacity-0',
+          )}
+        >
+          {EVENT.format} · {EVENT.host}
+        </p>
         <div className="mt-6 space-y-1">
           {['A new world.', 'A thousand possibilities.', 'One place to build the future.'].map((l, i) => (
             <p
@@ -95,7 +104,7 @@ export function Intro() {
       <div className={cx('absolute inset-x-0 bottom-0 flex items-end justify-between p-6 transition-opacity duration-500 sm:p-10', started && 'opacity-0')}>
         <div>
           <div className="font-display text-[13px] font-semibold tracking-[0.08em] text-ivory">SSN HACKS 1.0</div>
-          <div className="mt-1 font-mono text-[10px] tracking-[0.24em] text-ivory/40 uppercase">The Archipelago</div>
+          <div className="mt-1 font-mono text-[10px] tracking-[0.24em] text-ivory/40 uppercase">{EVENT.dates} · Chennai</div>
         </div>
         <div className="w-40 text-right sm:w-56">
           <div className="font-mono text-[10px] tracking-[0.22em] text-ivory/45 uppercase">
