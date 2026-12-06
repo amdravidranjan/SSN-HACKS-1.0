@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Compass, Home, Route } from 'lucide-react'
+import { Compass, Home, Route, X } from 'lucide-react'
 import { ISLANDS, type IslandId } from '@/config/world'
 import { CHAPTERS } from '@/config/journey'
 import { useWorld } from '@/state/world'
@@ -15,6 +15,34 @@ function useCurrentIsland(): IslandId | null {
   if (travel) return travel
   if (mode === 'explore') return focus === 'world' ? null : focus
   return CHAPTERS.find((c) => c.id === chapter)?.island ?? null
+}
+
+/** Phones/tablets in explore mode: an obvious way back to the guided tour. */
+export function ExploreExit() {
+  const mode = useWorld((s) => s.mode)
+  const panel = useWorld((s) => s.panel)
+  const mapOpen = useWorld((s) => s.mapOpen)
+  const show = mode === 'explore' && !panel && !mapOpen
+  return (
+    <div
+      className={cx(
+        'pointer-events-none fixed inset-x-0 top-16 z-30 flex justify-center transition-opacity duration-500 lg:hidden',
+        show ? 'opacity-100' : 'opacity-0',
+      )}
+    >
+      <button
+        type="button"
+        tabIndex={show ? 0 : -1}
+        onClick={enterJourney}
+        className={cx(
+          'glass flex h-11 items-center gap-2 rounded-full px-4 text-[12px] text-ivory',
+          show ? 'pointer-events-auto' : 'pointer-events-none',
+        )}
+      >
+        <X className="size-4" /> Exit explore
+      </button>
+    </div>
+  )
 }
 
 /**

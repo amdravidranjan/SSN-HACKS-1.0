@@ -146,7 +146,7 @@ export function Panel() {
       <div
         onClick={close}
         className={cx(
-          'absolute inset-0 bg-gradient-to-r from-transparent via-ink/10 to-ink/50 transition-opacity duration-700',
+          'absolute inset-0 bg-gradient-to-r from-transparent via-ink/10 to-ink/50 transition-opacity duration-700 max-sm:bg-ink/55',
           open ? 'opacity-100' : 'opacity-0',
         )}
       />
@@ -154,7 +154,8 @@ export function Panel() {
         role="dialog"
         aria-label={cfg?.name}
         className={cx(
-          'absolute top-0 right-0 flex h-full w-full flex-col sm:w-[min(780px,94vw)]',
+          // Phones: leave a strip of the scene visible above the panel; tapping it closes the panel.
+          'absolute top-0 right-0 flex h-full w-full flex-col sm:w-[min(780px,94vw)] max-sm:top-14 max-sm:h-[calc(100%-3.5rem)] max-sm:overflow-hidden max-sm:rounded-t-2xl',
           'transition-[transform,opacity] duration-[900ms] ease-[var(--ease-world)]',
           open ? 'translate-x-0 opacity-100' : 'translate-x-[106%] opacity-60',
         )}

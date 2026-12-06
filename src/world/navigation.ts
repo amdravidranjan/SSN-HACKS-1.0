@@ -100,6 +100,16 @@ export function goHome() {
   flyToJourneyPoint(HOME_PROGRESS, 'world')
 }
 
+/**
+ * A tap on empty sky/sea (not an island, not a drag). In explore mode, when parked at an island
+ * (where the camera is confined around it), fly back out to the overview to roam freely again.
+ */
+export function tapEmptySpace() {
+  const s = useWorld.getState()
+  if (s.mode !== 'explore' || s.panel || runtime.transitionActive) return
+  if (s.focus !== 'world' && s.arrived) travelTo('world')
+}
+
 /** Travel to an island (or the world overview) in whichever mode is active. */
 export function travelTo(id: IslandId | 'world') {
   const s = useWorld.getState()

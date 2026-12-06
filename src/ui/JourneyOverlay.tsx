@@ -187,7 +187,7 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
         // Phones: card sits low (journey) or high (explore, clear of the touch pad) so the island stays visible.
         variant === 'journey'
           ? 'inset-y-0 w-full justify-end pt-20 pb-36 sm:w-[min(560px,48vw)] sm:justify-center sm:pb-44'
-          : 'top-20 w-full sm:top-1/2 sm:w-[min(500px,44vw)] sm:-translate-y-1/2 sm:pb-24',
+          : 'top-28 w-full sm:top-1/2 sm:w-[min(500px,44vw)] sm:-translate-y-1/2 sm:pb-24',
       )}
     >
       <Kicker>
@@ -236,6 +236,11 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
         )}
       </div>
       <PrevNext id={id} />
+      {variant === 'explore' && (
+        <p className="reveal mt-2 font-mono text-[10px] tracking-[0.16em] text-ivory/55 uppercase text-shadow-world" style={i(8)}>
+          Tap empty sky to fly back out
+        </p>
+      )}
     </Chapter>
   )
 }

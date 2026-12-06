@@ -6,6 +6,7 @@ import { INTRO_POSE } from '@/config/journey'
 import { QUALITY, type QualityProfile } from '@/config/quality'
 import { useWorld } from '@/state/world'
 import { runtime } from '@/world/runtime'
+import { tapEmptySpace } from '@/world/navigation'
 import { Sky } from './environment/Sky'
 import { CloudSea } from './environment/CloudSea'
 import { Mountains } from './environment/Mountains'
@@ -143,6 +144,7 @@ export function World() {
   const quality = useWorld((s) => s.quality)
   const qualityAuto = useWorld((s) => s.qualityAuto)
   const q = QUALITY[quality]
+  const downAt = useRef<{ x: number; y: number } | null>(null)
   return (
     <Canvas
       dpr={q.dpr}
@@ -151,6 +153,14 @@ export function World() {
       camera={{ fov: 52, near: 1, far: 9000, position: INTRO_POSE.pos.toArray() }}
       onCreated={({ gl }) => {
         gl.setClearColor('#0a0b0c')
+      }}
+      onPointerDown={(e) => {
+        downAt.current = { x: e.clientX, y: e.clientY }
+      }}
+      /* A click/tap that hit no island. Ignore drags (looking around ends in a click event too). */
+      onPointerMissed={(e) => {
+        const d = downAt.current
+        if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) tapEmptySpace()
       }}
     >
       <PerformanceMonitor
