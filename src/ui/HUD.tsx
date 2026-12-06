@@ -17,11 +17,11 @@ function useLocationName() {
   const chapter = useWorld((s) => s.chapter)
   if (travel) return { name: 'In transit', sub: `Bound for ${ISLAND_MAP[travel].name}` }
   if (mode === 'explore') {
-    if (focus !== 'world' && arrived) return { name: ISLAND_MAP[focus].name, sub: ISLAND_MAP[focus].epithet }
+    if (focus !== 'world' && arrived) return { name: ISLAND_MAP[focus].name, sub: ISLAND_MAP[focus].plain }
     return { name: 'Open sky', sub: 'Above the archipelago' }
   }
   const ch = CHAPTERS.find((c) => c.id === chapter)!
-  if (ch.island) return { name: ISLAND_MAP[ch.island].name, sub: ISLAND_MAP[ch.island].epithet }
+  if (ch.island) return { name: ISLAND_MAP[ch.island].name, sub: ISLAND_MAP[ch.island].plain }
   return { name: 'The Archipelago', sub: `${ch.scene} · ${ch.title}` }
 }
 
@@ -184,7 +184,7 @@ function NavRail() {
                     active ? 'text-ivory' : hot ? 'text-ivory/90' : 'text-ivory/55',
                   )}
                 >
-                  {i.short}
+                  {i.plain}
                 </span>
                 <span className="font-mono text-[9px] text-ivory/40">{i.code}</span>
                 <span className={cx('h-px transition-all duration-500', active ? 'w-8 bg-amber' : hot ? 'w-5 bg-ivory/70' : 'w-3 bg-ivory/30')} />

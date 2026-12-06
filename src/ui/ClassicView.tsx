@@ -19,7 +19,7 @@ function Section({ id }: { id: IslandId }) {
             <img src={cfg.image} alt={`${cfg.name} concept art`} className="aspect-[4/3] w-full object-cover" loading="lazy" />
           </div>
           <div className="mt-6 font-mono text-[10px] tracking-[0.24em] text-amber uppercase">
-            {cfg.code} / 07 · {cfg.epithet}
+            {cfg.code} / 07 · {cfg.plain}
           </div>
           <h2 className="mt-2 font-serif text-[48px] leading-none text-ivory">{cfg.name}</h2>
           <p className="mt-4 text-[14px] leading-relaxed text-ivory/65">{cfg.summary}</p>
@@ -45,7 +45,7 @@ export function ClassicView() {
           <nav className="hidden gap-5 lg:flex">
             {ISLANDS.map((i) => (
               <a key={i.id} href={`#${i.id}`} className="font-mono text-[10px] tracking-[0.2em] text-ivory/60 uppercase hover:text-ivory">
-                {i.short}
+                {i.plain}
               </a>
             ))}
           </nav>
