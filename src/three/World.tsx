@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, Sparkles } from '@react-three/drei'
 import { Group, Mesh, ShaderMaterial, type Material, type Object3D } from 'three'
@@ -12,7 +12,10 @@ import { Mountains } from './environment/Mountains'
 import { WorldClouds } from './environment/WorldClouds'
 import { Lighting } from './environment/Lighting'
 import { CameraRig } from './camera/CameraRig'
-import { Effects } from './Effects'
+
+// Post-processing is a large dependency and is off on the 'lite' tier (phones), so it is only
+// downloaded when a quality profile actually enables it.
+const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
 import { ArrivalIsland } from './islands/ArrivalIsland'
 import { DiscoveryIsland } from './islands/DiscoveryIsland'
 import { CommerceIsland } from './islands/CommerceIsland'
@@ -127,7 +130,11 @@ function Scene({ q }: { q: QualityProfile }) {
       {on('islets') && <Islets density={q.islets} />}
       {q.sparkles && <FollowMotes />}
       <ShadowSetup enabled={q.shadows} ready={ready} />
-      {q.post && <Effects smaa={q.smaa} />}
+      {q.post && (
+        <Suspense fallback={null}>
+          <Effects smaa={q.smaa} />
+        </Suspense>
+      )}
     </>
   )
 }

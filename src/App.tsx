@@ -1,9 +1,11 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { hasWebGL } from '@/config/quality'
 import { useWorld } from '@/state/world'
 import { Experience } from '@/ui/Experience'
-import { ClassicView } from '@/ui/ClassicView'
 import { Toast } from '@/ui/Toast'
+
+// Only fetched when someone opens the Classic site (or the device has no WebGL).
+const ClassicView = lazy(() => import('@/ui/ClassicView').then((m) => ({ default: m.ClassicView })))
 
 const FONTS = ['800 40px "Unbounded"', '600 40px "Unbounded"', '500 24px "Geist Mono"', '500 24px "Geist"', 'italic 40px "Instrument Serif"', '40px "Instrument Serif"']
 
@@ -24,7 +26,13 @@ export default function App() {
 
   return (
     <>
-      {classic ? <ClassicView /> : <Experience />}
+      {classic ? (
+        <Suspense fallback={<div className="fixed inset-0 bg-ink" />}>
+          <ClassicView />
+        </Suspense>
+      ) : (
+        <Experience />
+      )}
       <Toast />
     </>
   )
