@@ -1,7 +1,8 @@
 {
-  "description": "Explore SSN Hacks 1.0 through a cinematic archipelago to find event details, tracks, sponsors, schedules, registration, team tools, submissions, and results.",
+  "title": "SSN HACKS 1.0 — The Archipelago",
+  "description": "SSN HACKS 1.0 — a 24-hour national hackathon at SSN College of Engineering, Chennai. 20–21 Feb 2027 · ₹70K prize pool. Tracks, schedule, sponsors, registration and results.",
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,
