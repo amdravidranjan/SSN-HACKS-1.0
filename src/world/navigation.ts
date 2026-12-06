@@ -167,6 +167,10 @@ export function beginJourney() {
   if (s.started) return
   s.set({ started: true })
   window.scrollTo(0, 0)
+  // Accept scrolling straight away. While Lenis was stopped (until the rise finished) the page
+  // was clipped, so on phones the first swipe moved the page/address bar instead of the scene.
+  // The camera already blends the rise with the scroll position, so scrolling early is safe.
+  runtime.lenis?.start()
   const reduced = s.reducedMotion
   gsap.to(runtime, {
     introT: 1,

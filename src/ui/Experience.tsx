@@ -53,7 +53,10 @@ const DEEP_LINKS: Record<string, [IslandId, string]> = {
 function useScrollJourney(spacer: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const reduced = useWorld.getState().reducedMotion
-    const lenis = new Lenis({ lerp: reduced ? 1 : 0.075, wheelMultiplier: 0.8, touchMultiplier: 1.1 })
+    // Touch devices: let Lenis drive touch scrolling (syncTouch). It scrolls programmatically, so the
+    // browser's address bar doesn't collapse and eat the first swipe instead of moving the scene.
+    const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false
+    const lenis = new Lenis({ lerp: reduced ? 1 : 0.075, wheelMultiplier: 0.8, touchMultiplier: 1.1, syncTouch: touch })
     runtime.lenis = lenis
     lenis.stop()
     window.scrollTo(0, 0)
