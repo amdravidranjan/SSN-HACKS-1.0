@@ -17,6 +17,8 @@ export interface IslandConfig {
   code: string
   name: string
   short: string
+  /** What the island means in plain words, shown next to the name (max 22 characters, test-enforced). */
+  plain: string
   epithet: string
   sections: string
   summary: string
@@ -52,6 +54,7 @@ export const ISLANDS: IslandConfig[] = [
     code: '01',
     name: 'Arrival Island',
     short: 'Gateway',
+    plain: 'Start & register',
     epithet: 'The Gateway',
     sections: 'Welcome · Registration',
     summary:
@@ -81,6 +84,7 @@ export const ISLANDS: IslandConfig[] = [
     code: '02',
     name: 'Discovery Island',
     short: 'Discovery',
+    plain: 'Tracks & rules',
     epithet: 'The Knowledge Grounds',
     sections: 'Tracks · Challenges · Rules',
     summary:
@@ -111,6 +115,7 @@ export const ISLANDS: IslandConfig[] = [
     code: '03',
     name: 'Commerce Island',
     short: 'Exchange',
+    plain: 'Sponsors',
     epithet: 'The Exchange',
     sections: 'Sponsors · Partners',
     summary:
@@ -140,6 +145,7 @@ export const ISLANDS: IslandConfig[] = [
     code: '04',
     name: 'Arena Island',
     short: 'Arena',
+    plain: 'Schedule & judging',
     epithet: 'The Battleground',
     sections: 'Schedule · Judging',
     summary:
@@ -170,6 +176,7 @@ export const ISLANDS: IslandConfig[] = [
     code: '05',
     name: 'Community Island',
     short: 'Community',
+    plain: 'Teams & help',
     epithet: 'The Settlement',
     sections: 'Teams · Participants',
     summary:
@@ -201,6 +208,7 @@ export const ISLANDS: IslandConfig[] = [
     code: '06',
     name: 'The Frontier',
     short: 'Frontier',
+    plain: 'Submit project',
     epithet: 'The Unknown',
     sections: 'Submissions · Guidelines',
     summary:
@@ -230,6 +238,7 @@ export const ISLANDS: IslandConfig[] = [
     code: '07',
     name: 'The Summit',
     short: 'Summit',
+    plain: 'Prizes & winners',
     epithet: 'The Pinnacle',
     sections: 'Winners · Hall of fame',
     summary:
