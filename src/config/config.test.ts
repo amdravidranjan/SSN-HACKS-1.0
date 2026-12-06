@@ -25,6 +25,14 @@ describe('islands', () => {
     }
   })
 
+  it('mobile summaries are short (≤ 90 characters) and shorter than the full summary', () => {
+    for (const isl of ISLANDS) {
+      expect(isl.summaryShort.trim(), isl.id).not.toBe('')
+      expect(isl.summaryShort.length, isl.id).toBeLessThanOrEqual(90)
+      expect(isl.summaryShort.length, isl.id).toBeLessThan(isl.summary.length)
+    }
+  })
+
   it('default tab is one of the island hotspot tabs', () => {
     for (const isl of ISLANDS) {
       expect(isl.hotspots.map((h) => h.tab), isl.id).toContain(isl.defaultTab)
