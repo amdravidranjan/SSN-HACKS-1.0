@@ -44,7 +44,7 @@ function Marker({ cfg }: { cfg: IslandConfig }) {
         <span className="flex flex-col leading-tight">
           <span className="font-mono text-[10px] tracking-[0.2em] text-ivory uppercase">{cfg.short}</span>
           <span
-            className={`overflow-hidden font-mono text-[9px] tracking-[0.14em] text-ivory/55 uppercase transition-all duration-500 ${
+            className={`hidden overflow-hidden font-mono text-[9px] tracking-[0.14em] text-ivory/55 uppercase transition-all duration-500 sm:block ${
               hovered ? 'max-h-4 max-w-[260px] opacity-100' : 'max-h-0 max-w-0 opacity-0'
             }`}
           >
@@ -72,7 +72,9 @@ function Hotspots({ cfg }: { cfg: IslandConfig }) {
           <button
             type="button"
             onClick={() => openIsland(cfg.id, h.tab)}
-            className="group pointer-events-auto relative flex items-center gap-2"
+            aria-label={h.label}
+            /* Phones: dot only (no label text) with a 44px tap target; the island card lists the same sections. */
+            className="group pointer-events-auto relative flex items-center gap-2 p-2.5 sm:p-0"
             style={{ animation: `marker-in 0.8s ${0.25 + i * 0.12}s both cubic-bezier(0.22,1,0.36,1)` }}
           >
             <span className="relative grid size-6 place-items-center">
@@ -80,7 +82,7 @@ function Hotspots({ cfg }: { cfg: IslandConfig }) {
               <span className="absolute inset-0 rounded-full border border-teal/70 bg-ink/40 backdrop-blur-sm" />
               <span className="relative size-1.5 rounded-full bg-teal" />
             </span>
-            <span className="glass rounded-md px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] whitespace-nowrap text-ivory/90 uppercase opacity-80 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">
+            <span aria-hidden className="glass hidden rounded-md px-2.5 py-1 font-mono sm:inline-block text-[10px] tracking-[0.14em] whitespace-nowrap text-ivory/90 uppercase opacity-80 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">
               {h.label}
             </span>
           </button>
