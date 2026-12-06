@@ -3,6 +3,7 @@ import { hasWebGL } from '@/config/quality'
 import { useWorld } from '@/state/world'
 import { Experience } from '@/ui/Experience'
 import { Toast } from '@/ui/Toast'
+import { Refresh } from '@/ui/Refresh'
 
 // Only fetched when someone opens the Classic site (or the device has no WebGL).
 const ClassicView = lazy(() => import('@/ui/ClassicView').then((m) => ({ default: m.ClassicView })))
@@ -34,6 +35,7 @@ export default function App() {
         <Experience />
       )}
       <Toast />
+      <Refresh />
     </>
   )
 }
