@@ -59,13 +59,40 @@ export function scrollToProgress(p: number, immediate = false) {
   } else window.scrollTo(0, y)
 }
 
+/**
+ * Journey mode: fly straight from the current view to the pose at progress `p`, instead of
+ * scrolling there (scrolling drags the camera along the designed path through every island in
+ * between). The scroll position jumps to `p` immediately while the flight owns the camera, so
+ * when the flight lands the journey resumes from exactly that pose with no snap.
+ */
+function flyToJourneyPoint(p: number, id: IslandId | 'world') {
+  const lenis = runtime.lenis
+  scrollToProgress(p, true)
+  runtime.progress = p
+  lenis?.stop() // no scrolling mid-flight; resumes on landing
+  journeyPose(p, window.innerWidth / Math.max(1, window.innerHeight), _pose)
+  // While travelTarget is set the journey text hides and the destination is highlighted.
+  useWorld.getState().set({ travelTarget: id === 'world' ? null : id })
+  runtime.transition = {
+    toPos: _pose.pos.clone(),
+    toTarget: _pose.target.clone(),
+    toFov: _pose.fov,
+    clouds: true,
+    onDone: () => {
+      const s = useWorld.getState()
+      s.set({ travelTarget: null })
+      if (s.mode === 'journey') runtime.lenis?.start()
+    },
+  }
+}
+
 /** Travel to an island (or the world overview) in whichever mode is active. */
 export function travelTo(id: IslandId | 'world') {
   const s = useWorld.getState()
   if (s.mode === 'intro') return
   if (s.panel) s.closePanel()
   if (s.mode === 'journey') {
-    scrollToProgress(id === 'world' ? 0.405 : ISLAND_PROGRESS[id])
+    flyToJourneyPoint(id === 'world' ? 0.405 : ISLAND_PROGRESS[id], id)
     return
   }
   if (id !== 'world' && s.focus === id && s.arrived && !runtime.transitionActive) {
