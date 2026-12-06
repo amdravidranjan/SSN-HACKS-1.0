@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { Compass, Route } from 'lucide-react'
+import { Compass, Home, Route } from 'lucide-react'
 import { ISLANDS, type IslandId } from '@/config/world'
 import { CHAPTERS } from '@/config/journey'
 import { useWorld } from '@/state/world'
-import { enterExplore, enterJourney, selectIsland } from '@/world/navigation'
+import { enterExplore, enterJourney, goHome, selectIsland } from '@/world/navigation'
 import { cx } from './kit'
 
 /** The island the visitor is at (or flying to), if any. */
@@ -27,6 +27,7 @@ export function SectionBar() {
   const mapOpen = useWorld((s) => s.mapOpen)
   const mode = useWorld((s) => s.mode)
   const current = useCurrentIsland()
+  const atHome = useWorld((s) => s.mode === 'journey' && s.chapter === 'awakening' && !s.journeyFlight)
   const scroller = useRef<HTMLDivElement>(null)
   const chips = useRef<Partial<Record<IslandId, HTMLButtonElement | null>>>({})
 
@@ -34,10 +35,15 @@ export function SectionBar() {
   useEffect(() => {
     const el = current ? chips.current[current] : null
     const box = scroller.current
-    if (!el || !box) return
+    if (!box) return
+    const behavior = useWorld.getState().reducedMotion ? 'auto' : 'smooth'
+    if (!el) {
+      if (atHome) box.scrollTo({ left: 0, behavior })
+      return
+    }
     const target = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2
-    box.scrollTo({ left: Math.max(0, target), behavior: useWorld.getState().reducedMotion ? 'auto' : 'smooth' })
-  }, [current])
+    box.scrollTo({ left: Math.max(0, target), behavior })
+  }, [current, atHome])
 
   const hidden = !intro || !!panel || mapOpen
   return (
@@ -54,6 +60,19 @@ export function SectionBar() {
           ref={scroller}
           className="scrollbar-thin flex items-center gap-1.5 overflow-x-auto px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
         >
+          <button
+            type="button"
+            tabIndex={hidden ? -1 : 0}
+            aria-current={atHome ? 'location' : undefined}
+            aria-label="Home: back to the start"
+            onClick={goHome}
+            className={cx(
+              'flex h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[12px] whitespace-nowrap transition-colors',
+              atHome ? 'border-amber/70 bg-amber/15 text-ivory' : 'border-ivory/15 text-ivory/75 active:bg-ivory/10',
+            )}
+          >
+            <Home className={cx('size-4', atHome ? 'text-amber' : '')} /> Home
+          </button>
           {ISLANDS.map((isl) => {
             const active = current === isl.id
             return (

@@ -22,6 +22,8 @@ interface WorldState {
   arrived: boolean
   hovered: IslandId | null
   travelTarget: IslandId | null
+  /** A direct flight in journey mode is in progress (journey text is hidden until it lands). */
+  journeyFlight: boolean
   panel: PanelState | null
   mapOpen: boolean
   settingsOpen: boolean
@@ -55,6 +57,7 @@ export const useWorld = create<WorldState>((set, get) => ({
   arrived: false,
   hovered: null,
   travelTarget: null,
+  journeyFlight: false,
   panel: null,
   mapOpen: false,
   settingsOpen: false,

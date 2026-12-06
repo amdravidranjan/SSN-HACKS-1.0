@@ -71,8 +71,8 @@ function flyToJourneyPoint(p: number, id: IslandId | 'world') {
   runtime.progress = p
   lenis?.stop() // no scrolling mid-flight; resumes on landing
   journeyPose(p, window.innerWidth / Math.max(1, window.innerHeight), _pose)
-  // While travelTarget is set the journey text hides and the destination is highlighted.
-  useWorld.getState().set({ travelTarget: id === 'world' ? null : id })
+  // While journeyFlight is set the journey text hides; travelTarget highlights the destination.
+  useWorld.getState().set({ journeyFlight: true, travelTarget: id === 'world' ? null : id })
   runtime.transition = {
     toPos: _pose.pos.clone(),
     toTarget: _pose.target.clone(),
@@ -80,10 +80,24 @@ function flyToJourneyPoint(p: number, id: IslandId | 'world') {
     clouds: true,
     onDone: () => {
       const s = useWorld.getState()
-      s.set({ travelTarget: null })
+      s.set({ journeyFlight: false, travelTarget: null })
       if (s.mode === 'journey') runtime.lenis?.start()
     },
   }
+}
+
+/** Progress of the opening scene ("Above the clouds, a 24-hour hackathon"). */
+const HOME_PROGRESS = 0.02
+
+/** Back to the opening scene from anywhere: closes panels, leaves explore mode, flies home. */
+export function goHome() {
+  const s = useWorld.getState()
+  if (s.mode === 'intro') return
+  if (s.panel) s.closePanel()
+  if (s.mode === 'explore') {
+    s.set({ mode: 'journey', focus: 'world', arrived: false, travelTarget: null, mapOpen: false })
+  }
+  flyToJourneyPoint(HOME_PROGRESS, 'world')
 }
 
 /** Travel to an island (or the world overview) in whichever mode is active. */
@@ -129,7 +143,7 @@ export function enterExplore(focus?: IslandId | 'world') {
   runtime.dayTarget = Math.max(runtime.dayTarget, 0.85)
   const chapterFocus = s.focus
   const f = focus ?? chapterFocus
-  s.set({ mode: 'explore', markersVisible: true, mapOpen: false })
+  s.set({ mode: 'explore', markersVisible: true, mapOpen: false, journeyFlight: false })
   if (f === chapterFocus && f !== 'world') {
     // Already framed by the journey: start exploring right here.
     setZoneForFocus(f)
@@ -147,7 +161,7 @@ export function enterJourney() {
   const s = useWorld.getState()
   if (s.mode !== 'explore') return
   const p = s.focus !== 'world' ? ISLAND_PROGRESS[s.focus] : 0.405
-  s.set({ mode: 'journey', arrived: false, panel: null, travelTarget: null, mapOpen: false })
+  s.set({ mode: 'journey', arrived: false, panel: null, travelTarget: null, mapOpen: false, journeyFlight: false })
   runtime.lenis?.start()
   scrollToProgress(p, true)
   runtime.progress = p
