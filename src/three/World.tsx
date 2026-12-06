@@ -66,9 +66,12 @@ function FollowMotes() {
 function Scene({ q }: { q: QualityProfile }) {
   const [step, setStep] = useState(0)
   const { gl, scene, camera } = useThree()
+  const fontsReady = useWorld((s) => s.fontsReady)
   const ready = step >= STEPS.length
 
   useEffect(() => {
+    // Island signage is painted with the brand fonts; don't build islands before they load.
+    if (!fontsReady) return
     useWorld.getState().set({ loadProgress: step / STEPS.length })
     if (ready) {
       // Warm up shader programs so the first fly-past doesn't hitch.
@@ -77,7 +80,7 @@ function Scene({ q }: { q: QualityProfile }) {
       } catch {
         /* noop */
       }
-      const id = window.setTimeout(() => useWorld.getState().set({ worldReady: true }), 250)
+      const id = window.setTimeout(() => useWorld.getState().set({ worldReady: true }), 100)
       return () => window.clearTimeout(id)
     }
     let raf2 = 0
@@ -88,7 +91,7 @@ function Scene({ q }: { q: QualityProfile }) {
       cancelAnimationFrame(raf)
       cancelAnimationFrame(raf2)
     }
-  }, [step, ready, gl, scene, camera])
+  }, [step, ready, fontsReady, gl, scene, camera])
 
   const on = (name: (typeof STEPS)[number]) => step > STEPS.indexOf(name)
   const props = { detail: q.detail, trees: q.trees }
