@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { hasWebGL } from '@/config/quality'
 import { useWorld } from '@/state/world'
 import { Experience } from '@/ui/Experience'
@@ -9,13 +9,13 @@ const FONTS = ['800 40px "Unbounded"', '600 40px "Unbounded"', '500 24px "Geist 
 
 export default function App() {
   const classic = useWorld((s) => s.classic)
-  const [fontsReady, setFontsReady] = useState(false)
 
   useEffect(() => {
     if (!hasWebGL()) useWorld.getState().set({ classic: true })
-    // In-world signage is painted to canvas, so wait for the brand fonts first.
-    const timeout = new Promise((r) => window.setTimeout(r, 2500))
-    Promise.race([Promise.all(FONTS.map((f) => document.fonts.load(f))), timeout]).finally(() => setFontsReady(true))
+    // In-world signage is painted to canvas, so the world build waits for the brand fonts.
+    // The intro screen does not, so it shows immediately while the fonts load.
+    const timeout = new Promise((r) => window.setTimeout(r, 1200))
+    Promise.race([Promise.all(FONTS.map((f) => document.fonts.load(f))), timeout]).finally(() => useWorld.getState().set({ fontsReady: true }))
   }, [])
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function App() {
 
   return (
     <>
-      {classic ? <ClassicView /> : fontsReady ? <Experience /> : <div className="fixed inset-0 bg-black" />}
+      {classic ? <ClassicView /> : <Experience />}
       <Toast />
     </>
   )

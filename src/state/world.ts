@@ -15,6 +15,7 @@ interface WorldState {
   started: boolean
   introComplete: boolean
   loadProgress: number
+  fontsReady: boolean
   worldReady: boolean
   chapter: ChapterId
   focus: IslandId | 'world'
@@ -47,6 +48,7 @@ export const useWorld = create<WorldState>((set, get) => ({
   started: false,
   introComplete: false,
   loadProgress: 0,
+  fontsReady: false,
   worldReady: false,
   chapter: 'awakening',
   focus: 'world',

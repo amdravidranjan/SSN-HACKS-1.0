@@ -20,6 +20,8 @@ export interface IslandConfig {
   epithet: string
   sections: string
   summary: string
+  /** Plain-language summary shown on phones. Max 90 characters (enforced by tests). */
+  summaryShort: string
   stats: { value: string; label: string }[]
   position: V3
   radius: number
@@ -54,6 +56,7 @@ export const ISLANDS: IslandConfig[] = [
     sections: 'Welcome · Registration',
     summary:
       'Every voyage across the Archipelago begins at the Gateway. Register your crew, claim your place on the landing platform and watch the clock run down to launch.',
+    summaryShort: 'Start here: register your team of 2–4 and see the ₹70K prize pool.',
     stats: [
       { value: '₹70K', label: 'Prize pool' },
       { value: '24h', label: 'Of building' },
@@ -82,6 +85,7 @@ export const ISLANDS: IslandConfig[] = [
     sections: 'Tracks · Challenges · Rules',
     summary:
       'Research towers, observatories and glass biodomes hold the six tracks, eighteen problem statements and the rules that govern the world.',
+    summaryShort: 'Six tracks, eighteen problem statements and the rules.',
     stats: [
       { value: '06', label: 'Tracks' },
       { value: '18', label: 'Problem statements' },
@@ -111,6 +115,7 @@ export const ISLANDS: IslandConfig[] = [
     sections: 'Sponsors · Partners',
     summary:
       'A floating market of ideas. Meet the organisations powering SSN Hacks, the partners behind it and the challenges they have brought aboard.',
+    summaryShort: 'The sponsors and partners behind SSN Hacks and their challenges.',
     stats: [
       { value: '09', label: 'Organisations' },
       { value: '04', label: 'Sponsor challenges' },
@@ -139,6 +144,7 @@ export const ISLANDS: IslandConfig[] = [
     sections: 'Schedule · Judging',
     summary:
       'Twenty-four hours, one arena. The full schedule, the stages of the competition, how judging works and every live announcement.',
+    summaryShort: 'The 24-hour schedule, the competition stages and how judging works.',
     stats: [
       { value: '24h', label: 'Hacking window' },
       { value: '06', label: 'Stages' },
@@ -168,6 +174,7 @@ export const ISLANDS: IslandConfig[] = [
     sections: 'Teams · Participants',
     summary:
       'Where builders find each other. Your participant dashboard, team management, a board for finding teammates, answers and a line to the organisers.',
+    summaryShort: 'Your dashboard, your team, finding teammates, FAQ and support.',
     stats: [
       { value: '2–4', label: 'Team size' },
       { value: '08', label: 'Answers' },
@@ -198,6 +205,7 @@ export const ISLANDS: IslandConfig[] = [
     sections: 'Submissions · Guidelines',
     summary:
       'Beyond the gateway lies everything you have built. Submit your project, link the repository and demo, edit until code freeze and follow its status.',
+    summaryShort: 'Submit your project: repository, demo link and status until code freeze.',
     stats: [
       { value: '01', label: 'Submission per team' },
       { value: '10:00', label: 'Code freeze' },
@@ -226,6 +234,7 @@ export const ISLANDS: IslandConfig[] = [
     sections: 'Winners · Hall of fame',
     summary:
       'The monument that rises above every cloud. Where the prizes are distributed, the results unveiled and the winners of SSN Hacks 1.0 etched for every future voyager.',
+    summaryShort: 'Prizes, winners and the SSN Hacks 1.0 hall of fame.',
     stats: [
       { value: '₹70K', label: 'Prize pool' },
       { value: '05', label: 'Awards' },
