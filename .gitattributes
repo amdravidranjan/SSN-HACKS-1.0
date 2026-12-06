@@ -1,0 +1,8 @@
+# Keep LF in the repo on every OS so diffs stay clean between Windows and CI.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.webp binary
+*.zip binary
