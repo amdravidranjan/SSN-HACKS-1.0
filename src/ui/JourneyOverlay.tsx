@@ -301,7 +301,9 @@ export function JourneyOverlay() {
   const chapter = useWorld((s) => s.chapter)
   const intro = useWorld((s) => s.introComplete)
   const panel = useWorld((s) => s.panel)
-  const visible = mode === 'journey' && intro && !panel
+  const travelling = useWorld((s) => s.travelTarget !== null)
+  // Hidden during a direct flight to an island; the destination's card appears on landing.
+  const visible = mode === 'journey' && intro && !panel && !travelling
   const on = (id: string) => visible && chapter === id
   return (
     <div className={cx('pointer-events-none fixed inset-0 z-20 transition-opacity duration-700', visible ? 'opacity-100' : 'opacity-0')}>
