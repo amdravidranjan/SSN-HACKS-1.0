@@ -35,7 +35,7 @@ function Awakening({ active }: { active: boolean }) {
         {EVENT.host} · {EVENT.dates}
       </Kicker>
       <h2 className="reveal mt-6 max-w-4xl font-serif text-[42px] leading-[0.98] text-ivory text-shadow-world sm:text-[72px]" style={i(1)}>
-        A 24-hour hackathon, <em className="text-amber">above the clouds.</em>
+        Above the clouds, <em className="text-amber">a 24-hour hackathon.</em>
       </h2>
       <p className="reveal mt-5 font-mono text-[11px] tracking-[0.22em] text-ivory/85 uppercase text-shadow-world sm:hidden" style={i(2)}>
         {EVENT.mode} · Teams of {EVENT.teamSize} · ₹{(EVENT.prizePool / 1000).toFixed(0)}K prizes
