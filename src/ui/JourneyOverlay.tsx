@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowRight, Compass, Map as MapIcon } from 'lucide-react'
-import { ISLANDS, ISLAND_MAP, type IslandId } from '@/config/world'
+import { ArrowRight, ChevronLeft, ChevronRight, Compass, Map as MapIcon } from 'lucide-react'
+import { ISLANDS, ISLAND_MAP, ISLAND_ORDER, type IslandId } from '@/config/world'
 import { EVENT } from '@/data/event'
 import { useWorld } from '@/state/world'
 import { enterExplore, openIsland, travelTo } from '@/world/navigation'
@@ -177,7 +177,7 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
         'left-0 flex flex-col px-5 sm:px-12 lg:pl-16',
         // Phones: card sits low (journey) or high (explore, clear of the touch pad) so the island stays visible.
         variant === 'journey'
-          ? 'inset-y-0 w-full justify-end pt-20 pb-24 sm:w-[min(560px,48vw)] sm:justify-center sm:pb-44'
+          ? 'inset-y-0 w-full justify-end pt-20 pb-36 sm:w-[min(560px,48vw)] sm:justify-center sm:pb-44'
           : 'top-20 w-full sm:top-1/2 sm:w-[min(500px,44vw)] sm:-translate-y-1/2 sm:pb-24',
       )}
     >
@@ -225,13 +225,36 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
           </Button>
         )}
       </div>
+      <PrevNext id={id} />
     </Chapter>
+  )
+}
+
+/** Step through the islands in order without scrolling the whole journey. */
+function PrevNext({ id }: { id: IslandId }) {
+  const k = ISLAND_ORDER.indexOf(id)
+  const prev = k > 0 ? ISLAND_MAP[ISLAND_ORDER[k - 1]] : null
+  const next = k < ISLAND_ORDER.length - 1 ? ISLAND_MAP[ISLAND_ORDER[k + 1]] : null
+  const link = 'flex min-h-11 items-center gap-1.5 font-mono text-[10px] tracking-[0.18em] text-ivory/70 uppercase transition-colors hover:text-ivory'
+  return (
+    <div className="reveal mt-3 flex items-center gap-5 text-shadow-world sm:mt-4" style={i(7)}>
+      {prev && (
+        <button type="button" onClick={() => travelTo(prev.id)} className={link} aria-label={`Previous island: ${prev.name}, ${prev.plain}`}>
+          <ChevronLeft className="size-3.5" /> {prev.plain}
+        </button>
+      )}
+      {next && (
+        <button type="button" onClick={() => travelTo(next.id)} className={link} aria-label={`Next island: ${next.name}, ${next.plain}`}>
+          {next.plain} <ChevronRight className="size-3.5" />
+        </button>
+      )}
+    </div>
   )
 }
 
 function SummitFinale({ active }: { active: boolean }) {
   return (
-    <Chapter active={active} className="inset-x-0 bottom-[12%] flex flex-col items-center px-6 text-center">
+    <Chapter active={active} className="inset-x-0 bottom-[136px] flex flex-col items-center px-6 text-center lg:bottom-[12%]">
       <Kicker>Scene 06 · The Summit — 07 / The Pinnacle</Kicker>
       <p className="reveal mt-6 font-serif text-[26px] leading-tight text-ivory/90 text-shadow-world sm:text-[34px]" style={i(1)}>
         The view from the top is worth

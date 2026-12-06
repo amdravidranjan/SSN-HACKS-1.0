@@ -25,6 +25,13 @@ describe('islands', () => {
     }
   })
 
+  it('every island has a short plain-language name for navigation (≤ 22 characters)', () => {
+    for (const isl of ISLANDS) {
+      expect(isl.plain.trim(), isl.id).not.toBe('')
+      expect(isl.plain.length, isl.id).toBeLessThanOrEqual(22)
+    }
+  })
+
   it('mobile summaries are short (≤ 90 characters) and shorter than the full summary', () => {
     for (const isl of ISLANDS) {
       expect(isl.summaryShort.trim(), isl.id).not.toBe('')
