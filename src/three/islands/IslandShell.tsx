@@ -43,12 +43,11 @@ function Marker({ cfg }: { cfg: IslandConfig }) {
         </span>
         <span className="flex flex-col leading-tight">
           <span className="font-mono text-[10px] tracking-[0.2em] text-ivory uppercase">{cfg.short}</span>
+          {/* Plain meaning always visible on sm+ so newcomers don't have to hover to decode the island. */}
           <span
-            className={`hidden overflow-hidden font-mono text-[9px] tracking-[0.14em] text-ivory/55 uppercase transition-all duration-500 sm:block ${
-              hovered ? 'max-h-4 max-w-[260px] opacity-100' : 'max-h-0 max-w-0 opacity-0'
-            }`}
+            className={`hidden font-mono text-[9px] tracking-[0.14em] uppercase transition-colors duration-500 sm:block ${hovered ? 'text-amber' : 'text-ivory/60'}`}
           >
-            {travelling ? 'Travelling…' : cfg.sections}
+            {travelling ? 'Travelling…' : cfg.plain}
           </span>
         </span>
       </button>

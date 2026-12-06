@@ -46,6 +46,18 @@ export function ArrivalOverview() {
           </div>
         ))}
       </dl>
+      <div className="rounded-xl border border-ivory/10 bg-ink/40 p-5">
+        <Label className="mb-2">Getting there</Label>
+        <p className="text-[14px] leading-relaxed text-ivory/85">{EVENT.venueAddress}</p>
+        <a
+          href={EVENT.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex min-h-11 items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-amber uppercase hover:text-ivory"
+        >
+          Open in Google Maps <ArrowRight className="size-3.5" />
+        </a>
+      </div>
       <div>
         <Label className="mb-4">The seven islands</Label>
         <ul className="divide-y divide-ivory/8 border-y border-ivory/8">

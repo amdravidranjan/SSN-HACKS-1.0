@@ -6,6 +6,9 @@ export const EVENT = {
   tagline: 'A new world. A thousand possibilities. One place to build the future.',
   host: 'SSN College of Engineering',
   location: 'Kalavakkam, Chennai',
+  // TODO(organisers): confirm the exact address and add the hall/building once allotted.
+  venueAddress: 'SSN College of Engineering, Rajiv Gandhi Salai (OMR), Kalavakkam, Chennai 603110',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=SSN+College+of+Engineering+Kalavakkam',
   format: '24-hour national hackathon',
   mode: 'In person',
   dates: '20 — 21 Feb 2027',

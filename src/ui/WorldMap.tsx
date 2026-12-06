@@ -154,7 +154,7 @@ export function WorldMap() {
               className={cx('bg-night/95 px-1 py-2.5 font-mono text-[9px] tracking-[0.12em] uppercase transition-colors hover:bg-ivory/10', focus === i.id ? 'text-amber' : 'text-ivory/70')}
             >
               {i.code}
-              <span className="block truncate text-[8px] text-ivory/45">{i.short}</span>
+              <span className="block truncate text-[8px] text-ivory/45">{i.plain}</span>
             </button>
           ))}
         </div>
