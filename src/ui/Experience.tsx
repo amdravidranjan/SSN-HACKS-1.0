@@ -15,6 +15,7 @@ import { Panel } from './Panel'
 import { WorldMap } from './WorldMap'
 import { TransitionVeil } from './TransitionVeil'
 import { TouchControls } from './TouchControls'
+import { SectionBar } from './SectionBar'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -153,6 +154,7 @@ export function Experience() {
       <JourneyOverlay />
       <ExploreInterface />
       <HUD />
+      <SectionBar />
       <WorldMap />
       <TouchControls />
       <Panel />

@@ -177,7 +177,7 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
         'left-0 flex flex-col px-5 sm:px-12 lg:pl-16',
         // Phones: card sits low (journey) or high (explore, clear of the touch pad) so the island stays visible.
         variant === 'journey'
-          ? 'inset-y-0 w-full justify-end pt-20 pb-24 sm:w-[min(560px,48vw)] sm:justify-center sm:pb-44'
+          ? 'inset-y-0 w-full justify-end pt-20 pb-36 sm:w-[min(560px,48vw)] sm:justify-center sm:pb-44'
           : 'top-20 w-full sm:top-1/2 sm:w-[min(500px,44vw)] sm:-translate-y-1/2 sm:pb-24',
       )}
     >
@@ -231,7 +231,7 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
 
 function SummitFinale({ active }: { active: boolean }) {
   return (
-    <Chapter active={active} className="inset-x-0 bottom-[12%] flex flex-col items-center px-6 text-center">
+    <Chapter active={active} className="inset-x-0 bottom-[136px] flex flex-col items-center px-6 text-center lg:bottom-[12%]">
       <Kicker>Scene 06 · The Summit — 07 / The Pinnacle</Kicker>
       <p className="reveal mt-6 font-serif text-[26px] leading-tight text-ivory/90 text-shadow-world sm:text-[34px]" style={i(1)}>
         The view from the top is worth
