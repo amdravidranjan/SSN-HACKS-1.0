@@ -179,40 +179,43 @@ function Opens({ active }: { active: boolean }) {
 export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; active: boolean; variant?: 'journey' | 'explore' }) {
   const cfg = ISLAND_MAP[id]
   const tabs = TABS[id]
+  const explore = variant === 'explore'
   return (
     <Chapter
       active={active}
       className={cx(
         'left-0 flex flex-col px-5 sm:px-12 lg:pl-16',
-        // Phones: card sits low (journey) or high (explore, clear of the touch pad) so the island stays visible.
-        variant === 'journey'
-          ? 'inset-y-0 w-full justify-end pt-20 pb-36 sm:w-[min(560px,48vw)] sm:justify-center sm:pb-44'
-          : 'top-28 w-full sm:top-1/2 sm:w-[min(500px,44vw)] sm:-translate-y-1/2 sm:pb-24',
+        // Phones keep the middle of the screen clear for the island:
+        // journey = text at the top, buttons docked just above the bottom bar;
+        // explore = a compact block at the top (the movement pad owns the bottom-left).
+        explore
+          ? 'top-28 w-full sm:top-1/2 sm:w-[min(500px,44vw)] sm:-translate-y-1/2 sm:pb-24'
+          : 'inset-y-0 w-full pt-20 pb-[128px] sm:w-[min(560px,48vw)] sm:justify-center sm:pb-44',
       )}
     >
       <Kicker>
-        {cfg.code} / 07 {variant === 'journey' ? '· Scene 05' : '· Arrived'}
+        {cfg.code} / 07 {explore ? '· Arrived' : '· Scene 05'}
       </Kicker>
-      <h2 className="reveal mt-3 font-serif text-[38px] leading-[0.92] text-ivory text-shadow-world sm:mt-5 sm:text-[76px]" style={i(1)}>
+      <h2 className="reveal mt-3 font-serif text-[34px] leading-[0.92] text-ivory text-shadow-world sm:mt-5 sm:text-[76px]" style={i(1)}>
         {cfg.name}
       </h2>
-      <div className="reveal mt-3 font-mono text-[11px] tracking-[0.26em] text-amber uppercase text-shadow-world" style={i(2)}>
+      <div className="reveal mt-2 font-mono text-[11px] tracking-[0.26em] text-amber uppercase text-shadow-world sm:mt-3" style={i(2)}>
         {cfg.plain}
         <span className="text-ivory/50 max-sm:hidden"> · {cfg.epithet}</span>
       </div>
-      <p className="reveal mt-3 max-w-md text-[15px] leading-relaxed text-ivory/85 text-shadow-world sm:mt-5" style={i(3)}>
+      <p className={cx('reveal mt-2 max-w-md text-[14px] leading-relaxed text-ivory/85 text-shadow-world sm:mt-5 sm:text-[15px]', explore && 'max-sm:hidden')} style={i(3)}>
         <span className="sm:hidden">{cfg.summaryShort}</span>
         <span className="max-sm:hidden">{cfg.summary}</span>
       </p>
-      <div className="reveal mt-4 flex gap-8 sm:mt-7" style={i(4)}>
-        {cfg.stats.map((s, k) => (
-          <div key={s.label} className={cx('text-shadow-world', k > 0 && 'max-sm:hidden')}>
+      {/* Stats and tab chips are desktop-only; on phones the panel opened by Enter has the same tabs. */}
+      <div className="reveal mt-7 flex gap-8 max-sm:hidden" style={i(4)}>
+        {cfg.stats.map((s) => (
+          <div key={s.label} className="text-shadow-world">
             <div className="font-display text-[26px] leading-none font-semibold text-ivory">{s.value}</div>
             <div className="mt-2 font-mono text-[9px] tracking-[0.2em] text-ivory/60 uppercase">{s.label}</div>
           </div>
         ))}
       </div>
-      {/* Tab chips are desktop-only; on phones the panel opened by the button below has the same tabs. */}
       <div className="reveal mt-7 flex flex-wrap gap-2 max-sm:hidden" style={i(5)}>
         {tabs.map((t) => (
           <button
@@ -225,22 +228,29 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
           </button>
         ))}
       </div>
-      <div className="reveal mt-5 flex flex-wrap items-center gap-3 sm:mt-7" style={i(6)}>
-        <Button size="lg" onClick={() => openIsland(id)}>
-          Enter {cfg.name.replace('The ', '')} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </Button>
-        {variant === 'explore' && (
-          <Button variant="quiet" onClick={() => travelTo('world')}>
-            Back to overview
+      <div className={cx('flex flex-col', !explore && 'max-sm:mt-auto')}>
+        <div className="reveal mt-4 flex flex-wrap items-center gap-3 sm:mt-7" style={i(6)}>
+          <Button size="lg" onClick={() => openIsland(id)}>
+            Enter {cfg.name.replace('The ', '')} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Button>
+          {explore && (
+            <span className="max-sm:hidden">
+              <Button variant="quiet" onClick={() => travelTo('world')}>
+                Back to overview
+              </Button>
+            </span>
+          )}
+        </div>
+        {/* In explore on phones, the bottom bar already does prev/next. */}
+        <div className={cx(explore && 'max-sm:hidden')}>
+          <PrevNext id={id} />
+        </div>
+        {explore && (
+          <p className="reveal mt-2 font-mono text-[10px] tracking-[0.16em] text-ivory/55 uppercase text-shadow-world" style={i(8)}>
+            Tap empty sky to fly back out
+          </p>
         )}
       </div>
-      <PrevNext id={id} />
-      {variant === 'explore' && (
-        <p className="reveal mt-2 font-mono text-[10px] tracking-[0.16em] text-ivory/55 uppercase text-shadow-world" style={i(8)}>
-          Tap empty sky to fly back out
-        </p>
-      )}
     </Chapter>
   )
 }
