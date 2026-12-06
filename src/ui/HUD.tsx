@@ -268,10 +268,10 @@ function Hints() {
     mode === 'explore'
       ? coarse
         ? ['Drag — look', 'Pinch — zoom', 'Tap island — travel']
-        : ['Drag — look', 'WASD — move', 'Space / Shift — rise · fall', 'Scroll — zoom', 'Esc — exit']
+        : ['Drag — look', 'WASD — move', 'Space / Shift — up · down', 'Scroll — zoom', '1–7 — islands', 'Esc — guided tour']
       : coarse
         ? ['Swipe — journey', 'Tap island — travel']
-        : ['Scroll — journey', 'M — world map', 'Click an island — travel']
+        : ['Scroll — journey', '1–7 — jump to island', 'M — world map', 'Click an island — travel']
   return (
     <div className={cx('pointer-events-none fixed inset-x-0 bottom-6 z-20 hidden justify-center transition-opacity duration-500 lg:flex', panel && 'opacity-0')}>
       <div className="flex items-center gap-4 font-mono text-[9px] tracking-[0.24em] text-ivory/55 uppercase text-shadow-world">
