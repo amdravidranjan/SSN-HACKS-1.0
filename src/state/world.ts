@@ -15,12 +15,15 @@ interface WorldState {
   started: boolean
   introComplete: boolean
   loadProgress: number
+  fontsReady: boolean
   worldReady: boolean
   chapter: ChapterId
   focus: IslandId | 'world'
   arrived: boolean
   hovered: IslandId | null
   travelTarget: IslandId | null
+  /** A direct flight in journey mode is in progress (journey text is hidden until it lands). */
+  journeyFlight: boolean
   panel: PanelState | null
   mapOpen: boolean
   settingsOpen: boolean
@@ -47,12 +50,14 @@ export const useWorld = create<WorldState>((set, get) => ({
   started: false,
   introComplete: false,
   loadProgress: 0,
+  fontsReady: false,
   worldReady: false,
   chapter: 'awakening',
   focus: 'world',
   arrived: false,
   hovered: null,
   travelTarget: null,
+  journeyFlight: false,
   panel: null,
   mapOpen: false,
   settingsOpen: false,

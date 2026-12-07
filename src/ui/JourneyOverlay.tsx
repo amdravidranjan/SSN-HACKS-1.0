@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowRight, Compass, Map as MapIcon } from 'lucide-react'
-import { ISLANDS, ISLAND_MAP, type IslandId } from '@/config/world'
+import { ArrowRight, ChevronLeft, ChevronRight, Compass, Map as MapIcon } from 'lucide-react'
+import { ISLANDS, ISLAND_MAP, ISLAND_ORDER, type IslandId } from '@/config/world'
 import { EVENT } from '@/data/event'
 import { useWorld } from '@/state/world'
 import { enterExplore, openIsland, travelTo } from '@/world/navigation'
@@ -31,12 +31,18 @@ function Kicker({ children, n = 0 }: { children: ReactNode; n?: number }) {
 function Awakening({ active }: { active: boolean }) {
   return (
     <Chapter active={active} className="inset-x-0 top-[24%] flex flex-col items-center px-6 text-center">
-      <Kicker>Scene 01 · The awakening</Kicker>
-      <h2 className="reveal mt-6 max-w-4xl font-serif text-[46px] leading-[0.98] text-ivory text-shadow-world sm:text-[78px]" style={i(1)}>
-        Above the clouds, <em className="text-amber">a civilization waits.</em>
+      <Kicker>
+        {EVENT.host} · {EVENT.dates}
+      </Kicker>
+      <h2 className="reveal mt-6 max-w-4xl font-serif text-[42px] leading-[0.98] text-ivory text-shadow-world sm:text-[72px]" style={i(1)}>
+        Above the clouds, <em className="text-amber">a 24-hour hackathon.</em>
       </h2>
-      <p className="reveal mt-6 max-w-lg text-[15px] leading-relaxed text-ivory/80 text-shadow-world" style={i(2)}>
-        Seven floating islands. One interconnected world built for SSN Hacks 1.0. Follow the journey, or take control and explore.
+      <p className="reveal mt-5 font-mono text-[11px] tracking-[0.22em] text-ivory/85 uppercase text-shadow-world sm:hidden" style={i(2)}>
+        {EVENT.mode} · Teams of {EVENT.teamSize} · ₹{(EVENT.prizePool / 1000).toFixed(0)}K prizes
+      </p>
+      <p className="reveal mt-6 max-w-lg text-[15px] leading-relaxed text-ivory/80 text-shadow-world max-sm:hidden" style={i(2)}>
+        Everything about {EVENT.name} lives on seven floating islands: registration, tracks, schedule, sponsors and prizes. Scroll for the
+        guided tour, or jump straight to any island.
       </p>
       <div className="reveal mt-14 flex flex-col items-center gap-3" style={i(3)}>
         <span className="font-mono text-[10px] tracking-[0.3em] text-ivory/70 uppercase">Scroll to descend</span>
@@ -51,18 +57,21 @@ function Awakening({ active }: { active: boolean }) {
 function Vista({ active }: { active: boolean }) {
   return (
     <Chapter active={active} className="inset-x-0 top-[16%] flex flex-col items-center px-6 text-center">
-      <Kicker>Scene 02 · The discovery</Kicker>
-      <h2 className="reveal mt-5 max-w-3xl font-serif text-[40px] leading-[1] text-ivory text-shadow-world sm:text-[64px]" style={i(1)}>
+      <Kicker>How this site works</Kicker>
+      <h2 className="reveal mt-5 max-w-3xl font-serif text-[36px] leading-[1] text-ivory text-shadow-world sm:text-[60px]" style={i(1)}>
         Seven islands. <br className="sm:hidden" />
-        Seven dimensions of innovation.
+        Each one is a part of the event.
       </h2>
-      <div className="reveal mt-8 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2" style={i(2)}>
+      {/* The legend: metaphor on the left, what it actually means on the right. */}
+      <ul className="reveal mt-7 grid w-full max-w-2xl grid-cols-1 gap-x-10 gap-y-1.5 text-left sm:grid-cols-2 sm:gap-y-2.5" style={i(2)}>
         {ISLANDS.map((isl) => (
-          <span key={isl.id} className="font-mono text-[10px] tracking-[0.22em] text-ivory/70 uppercase text-shadow-world">
-            <span className="text-amber">{isl.code}</span> {isl.short}
-          </span>
+          <li key={isl.id} className="flex items-baseline gap-3 text-shadow-world">
+            <span className="font-mono text-[10px] text-amber">{isl.code}</span>
+            <span className="w-24 shrink-0 font-mono text-[10px] tracking-[0.2em] text-ivory/60 uppercase">{isl.short}</span>
+            <span className="text-[14px] text-ivory">{isl.plain}</span>
+          </li>
         ))}
-      </div>
+      </ul>
     </Chapter>
   )
 }
@@ -136,7 +145,7 @@ function ArrivalTitle({ active }: { active: boolean }) {
         <Button size="lg" variant="ghost" onClick={() => openIsland('arrival', 'login')}>
           Log in
         </Button>
-        <Button size="lg" variant="ghost" onClick={() => enterExplore('world')}>
+        <Button size="lg" variant="ghost" className="max-sm:hidden" onClick={() => enterExplore('world')}>
           <Compass className="size-4" /> Explore the world
         </Button>
       </div>
@@ -152,7 +161,7 @@ function Opens({ active }: { active: boolean }) {
       <h2 className="reveal mt-5 font-serif text-[44px] leading-none text-ivory text-shadow-world sm:text-[72px]" style={i(1)}>
         Every island is a <em className="text-amber">destination.</em>
       </h2>
-      <p className="reveal mt-5 max-w-md text-[15px] text-ivory/80 text-shadow-world" style={i(2)}>
+      <p className="reveal mt-5 max-w-md text-[15px] text-ivory/80 text-shadow-world max-sm:hidden" style={i(2)}>
         Select any island to travel there, or keep scrolling to follow the journey.
       </p>
       <div className="reveal mt-8 flex flex-wrap justify-center gap-3" style={i(3)}>
@@ -170,27 +179,36 @@ function Opens({ active }: { active: boolean }) {
 export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; active: boolean; variant?: 'journey' | 'explore' }) {
   const cfg = ISLAND_MAP[id]
   const tabs = TABS[id]
+  const explore = variant === 'explore'
   return (
     <Chapter
       active={active}
       className={cx(
         'left-0 flex flex-col px-5 sm:px-12 lg:pl-16',
-        variant === 'journey' ? 'inset-y-0 w-full justify-center pt-20 pb-44 sm:w-[min(560px,48vw)]' : 'top-1/2 w-full -translate-y-1/2 pb-24 sm:w-[min(500px,44vw)]',
+        // Phones keep the middle of the screen clear for the island:
+        // journey = text at the top, buttons docked just above the bottom bar;
+        // explore = a compact block at the top (the movement pad owns the bottom-left).
+        explore
+          ? 'top-28 w-full sm:top-1/2 sm:w-[min(500px,44vw)] sm:-translate-y-1/2 sm:pb-24'
+          : 'inset-y-0 w-full pt-20 pb-[128px] sm:w-[min(560px,48vw)] sm:justify-center sm:pb-44',
       )}
     >
       <Kicker>
-        {cfg.code} / 07 {variant === 'journey' ? '· Scene 05' : '· Arrived'}
+        {cfg.code} / 07 {explore ? '· Arrived' : '· Scene 05'}
       </Kicker>
-      <h2 className="reveal mt-5 font-serif text-[52px] leading-[0.92] text-ivory text-shadow-world sm:text-[76px]" style={i(1)}>
+      <h2 className="reveal mt-3 font-serif text-[34px] leading-[0.92] text-ivory text-shadow-world sm:mt-5 sm:text-[76px]" style={i(1)}>
         {cfg.name}
       </h2>
-      <div className="reveal mt-3 font-mono text-[11px] tracking-[0.26em] text-amber uppercase text-shadow-world" style={i(2)}>
-        {cfg.epithet}
+      <div className="reveal mt-2 font-mono text-[11px] tracking-[0.26em] text-amber uppercase text-shadow-world sm:mt-3" style={i(2)}>
+        {cfg.plain}
+        <span className="text-ivory/50 max-sm:hidden"> · {cfg.epithet}</span>
       </div>
-      <p className="reveal mt-5 max-w-md text-[15px] leading-relaxed text-ivory/85 text-shadow-world" style={i(3)}>
-        {cfg.summary}
+      <p className={cx('reveal mt-2 max-w-md text-[14px] leading-relaxed text-ivory/85 text-shadow-world sm:mt-5 sm:text-[15px]', explore && 'max-sm:hidden')} style={i(3)}>
+        <span className="sm:hidden">{cfg.summaryShort}</span>
+        <span className="max-sm:hidden">{cfg.summary}</span>
       </p>
-      <div className="reveal mt-7 flex gap-8" style={i(4)}>
+      {/* Stats and tab chips are desktop-only; on phones the panel opened by Enter has the same tabs. */}
+      <div className="reveal mt-7 flex gap-8 max-sm:hidden" style={i(4)}>
         {cfg.stats.map((s) => (
           <div key={s.label} className="text-shadow-world">
             <div className="font-display text-[26px] leading-none font-semibold text-ivory">{s.value}</div>
@@ -198,7 +216,7 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
           </div>
         ))}
       </div>
-      <div className="reveal mt-7 flex flex-wrap gap-2" style={i(5)}>
+      <div className="reveal mt-7 flex flex-wrap gap-2 max-sm:hidden" style={i(5)}>
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -210,23 +228,58 @@ export function IslandCard({ id, active, variant = 'journey' }: { id: IslandId; 
           </button>
         ))}
       </div>
-      <div className="reveal mt-7 flex flex-wrap items-center gap-3" style={i(6)}>
-        <Button size="lg" onClick={() => openIsland(id)}>
-          Enter {cfg.name.replace('The ', '')} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </Button>
-        {variant === 'explore' && (
-          <Button variant="quiet" onClick={() => travelTo('world')}>
-            Back to overview
+      <div className={cx('flex flex-col', !explore && 'max-sm:mt-auto')}>
+        <div className="reveal mt-4 flex flex-wrap items-center gap-3 sm:mt-7" style={i(6)}>
+          <Button size="lg" onClick={() => openIsland(id)}>
+            Enter {cfg.name.replace('The ', '')} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Button>
+          {explore && (
+            <span className="max-sm:hidden">
+              <Button variant="quiet" onClick={() => travelTo('world')}>
+                Back to overview
+              </Button>
+            </span>
+          )}
+        </div>
+        {/* In explore on phones, the bottom bar already does prev/next. */}
+        <div className={cx(explore && 'max-sm:hidden')}>
+          <PrevNext id={id} />
+        </div>
+        {explore && (
+          <p className="reveal mt-2 font-mono text-[10px] tracking-[0.16em] text-ivory/55 uppercase text-shadow-world" style={i(8)}>
+            Tap empty sky to fly back out
+          </p>
         )}
       </div>
     </Chapter>
   )
 }
 
+/** Step through the islands in order without scrolling the whole journey. */
+function PrevNext({ id }: { id: IslandId }) {
+  const k = ISLAND_ORDER.indexOf(id)
+  const prev = k > 0 ? ISLAND_MAP[ISLAND_ORDER[k - 1]] : null
+  const next = k < ISLAND_ORDER.length - 1 ? ISLAND_MAP[ISLAND_ORDER[k + 1]] : null
+  const link = 'flex min-h-11 items-center gap-1.5 font-mono text-[10px] tracking-[0.18em] text-ivory/70 uppercase transition-colors hover:text-ivory'
+  return (
+    <div className="reveal mt-3 flex items-center gap-5 text-shadow-world sm:mt-4" style={i(7)}>
+      {prev && (
+        <button type="button" onClick={() => travelTo(prev.id)} className={link} aria-label={`Previous island: ${prev.name}, ${prev.plain}`}>
+          <ChevronLeft className="size-3.5" /> {prev.plain}
+        </button>
+      )}
+      {next && (
+        <button type="button" onClick={() => travelTo(next.id)} className={link} aria-label={`Next island: ${next.name}, ${next.plain}`}>
+          {next.plain} <ChevronRight className="size-3.5" />
+        </button>
+      )}
+    </div>
+  )
+}
+
 function SummitFinale({ active }: { active: boolean }) {
   return (
-    <Chapter active={active} className="inset-x-0 bottom-[12%] flex flex-col items-center px-6 text-center">
+    <Chapter active={active} className="inset-x-0 bottom-[136px] flex flex-col items-center px-6 text-center lg:bottom-[12%]">
       <Kicker>Scene 06 · The Summit — 07 / The Pinnacle</Kicker>
       <p className="reveal mt-6 font-serif text-[26px] leading-tight text-ivory/90 text-shadow-world sm:text-[34px]" style={i(1)}>
         The view from the top is worth
@@ -250,7 +303,7 @@ function SummitFinale({ active }: { active: boolean }) {
         <Button size="lg" variant="ghost" onClick={() => openIsland('summit', 'winners')}>
           Winners & hall of fame
         </Button>
-        <Button size="lg" variant="ghost" onClick={() => enterExplore('world')}>
+        <Button size="lg" variant="ghost" className="max-sm:hidden" onClick={() => enterExplore('world')}>
           <Compass className="size-4" /> Explore freely
         </Button>
       </div>
@@ -263,7 +316,9 @@ export function JourneyOverlay() {
   const chapter = useWorld((s) => s.chapter)
   const intro = useWorld((s) => s.introComplete)
   const panel = useWorld((s) => s.panel)
-  const visible = mode === 'journey' && intro && !panel
+  const travelling = useWorld((s) => s.journeyFlight)
+  // Hidden during a direct flight to an island; the destination's card appears on landing.
+  const visible = mode === 'journey' && intro && !panel && !travelling
   const on = (id: string) => visible && chapter === id
   return (
     <div className={cx('pointer-events-none fixed inset-0 z-20 transition-opacity duration-700', visible ? 'opacity-100' : 'opacity-0')}>
@@ -336,7 +391,7 @@ export function ExploreInterface() {
               {cfg.code} / 07 · You have arrived
             </div>
             <div className="mt-3 font-serif text-[56px] leading-none text-ivory text-shadow-world sm:text-[104px]">{cfg.name}</div>
-            <div className="mt-3 font-mono text-[11px] tracking-[0.28em] text-amber uppercase text-shadow-world">{cfg.epithet}</div>
+            <div className="mt-3 font-mono text-[11px] tracking-[0.28em] text-amber uppercase text-shadow-world">{cfg.plain}</div>
           </>
         )}
       </div>

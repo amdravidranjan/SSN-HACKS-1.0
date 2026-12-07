@@ -12,6 +12,13 @@ export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3)
 export const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2
 export const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
+/**
+ * Smooth lower limit: values above `floor + band` pass through unchanged, values below are eased
+ * towards (but never past) `floor`. Continuous in value and slope, so a camera never "hits" it.
+ */
+export const softFloor = (v: number, floor: number, band: number) =>
+  v >= floor + band ? v : floor + band * Math.exp((v - floor - band) / band)
+
 /** Cubic Hermite easing where v0/v1 are normalised end velocities (0 = hold, 1 = pass through). */
 export const hermite = (u: number, v0: number, v1: number) =>
   (v0 + v1 - 2) * u * u * u + (3 - 2 * v0 - v1) * u * u + v0 * u

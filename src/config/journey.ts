@@ -106,5 +106,8 @@ export function chapterAt(p: number): Chapter {
   return CHAPTERS[CHAPTERS.length - 1]
 }
 
-/** Visual height of the journey scroll track, in viewport heights. */
-export const JOURNEY_LENGTH_VH = 1100
+/**
+ * Visual height of the journey scroll track, in viewport heights. Lower = less scrolling to see
+ * everything. Keyframes use 0..1 progress, so they scale with this automatically. (Was 1100.)
+ */
+export const JOURNEY_LENGTH_VH = 720

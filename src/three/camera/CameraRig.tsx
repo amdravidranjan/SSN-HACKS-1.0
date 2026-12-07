@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { CubicBezierCurve3, PerspectiveCamera, Vector3 } from 'three'
 import { INTRO_POSE, chapterAt } from '@/config/journey'
 import { useWorld } from '@/state/world'
-import { clamp, damp, easeInOutCubic, lerp, smoothstep, wrapAngle } from '@/lib/math'
+import { clamp, damp, easeInOutCubic, lerp, smoothstep, softFloor, wrapAngle } from '@/lib/math'
 import { journeyPose, makePose } from '@/world/journeyPath'
 import { runtime, type TransitionRequest } from '@/world/runtime'
 
@@ -72,7 +72,10 @@ function buildTransition(req: TransitionRequest, pos: Vector3, target: Vector3, 
 export function CameraRig() {
   const { camera, gl, size } = useThree()
   const cur = useRef({ pos: runtime.camPos.clone(), target: runtime.camTarget.clone(), fov: 52, roll: 0 })
+  // Scroll speed (progress per second), smoothed: banking only happens while actually moving.
+  const scrollSpeed = useRef({ last: runtime.progress, v: 0 })
   const parallax = useRef({ az: 0, polar: 0 })
+  const lastBranch = useRef<'transition' | 'explore' | 'journey'>('journey')
   const active = useRef<ActiveTransition | null>(null)
   const pose = useMemo(makePose, [])
   const poseA = useMemo(makePose, [])
@@ -101,8 +104,14 @@ export function CameraRig() {
       if (pointers.size === 2) pinch = spread()
     }
     const move = (e: PointerEvent) => {
-      runtime.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
-      runtime.pointer.y = (e.clientY / window.innerHeight) * 2 - 1
+      // Mouse-only parallax. On touch, the "pointer" is wherever the finger last was, which left
+      // the camera parked slightly askew after arriving at an island.
+      if (e.pointerType !== 'mouse') {
+        runtime.pointer.x = runtime.pointer.y = 0
+      } else {
+        runtime.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
+        runtime.pointer.y = (e.clientY / window.innerHeight) * 2 - 1
+      }
       if (!pointers.has(e.pointerId)) return
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       if (!exploring()) return
@@ -170,6 +179,7 @@ export function CameraRig() {
     const aspect = size.width / Math.max(1, size.height)
     const reduced = s.reducedMotion
     let rollTarget = 0
+    const branch = active.current || runtime.transition ? 'transition' : s.mode === 'explore' ? 'explore' : 'journey'
 
     if (runtime.transition) {
       active.current = buildTransition(runtime.transition, c.pos, c.target, c.fov, reduced)
@@ -213,30 +223,52 @@ export function CameraRig() {
       const fx = -Math.sin(ex.az)
       const fz = -Math.cos(ex.az)
       const speed = ex.radius * 0.6
-      ex.goal.x += (fx * mz - fz * mx) * speed * dt
-      ex.goal.z += (fz * mz + fx * mx) * speed * dt
-      ex.goal.y += my * speed * 0.5 * dt
+      let dx = (fx * mz - fz * mx) * speed * dt
+      let dz = (fz * mz + fx * mx) * speed * dt
+      let dy = my * speed * 0.5 * dt
+
+      // Soft boundaries: slow down when heading out towards the edge of the zone and spring
+      // back if past it, instead of stopping dead (a hard clamp shows up as a jolt).
       const ox = ex.goal.x - z.center.x
       const oz = ex.goal.z - z.center.z
       const od = Math.hypot(ox, oz)
-      if (od > z.maxOffset) {
-        ex.goal.x = z.center.x + (ox / od) * z.maxOffset
-        ex.goal.z = z.center.z + (oz / od) * z.maxOffset
+      if (od > 1e-3 && dx * ox + dz * oz > 0) {
+        const ease = 1 - smoothstep(z.maxOffset * 0.75, z.maxOffset, od)
+        dx *= ease
+        dz *= ease
       }
-      ex.goal.y = clamp(ex.goal.y, z.minY, z.maxY)
+      if ((dy > 0 && ex.goal.y > z.maxY - 8) || (dy < 0 && ex.goal.y < z.minY + 8)) {
+        dy *= dy > 0 ? 1 - smoothstep(z.maxY - 8, z.maxY, ex.goal.y) : 1 - smoothstep(-(z.minY + 8), -z.minY, -ex.goal.y)
+      }
+      ex.goal.x += dx
+      ex.goal.z += dz
+      ex.goal.y += dy
+      const nx = ex.goal.x - z.center.x
+      const nz = ex.goal.z - z.center.z
+      const nd = Math.hypot(nx, nz)
+      if (nd > z.maxOffset) {
+        const back = damp(nd, z.maxOffset, 8, dt) / nd
+        ex.goal.x = z.center.x + nx * back
+        ex.goal.z = z.center.z + nz * back
+      }
+      if (ex.goal.y > z.maxY) ex.goal.y = damp(ex.goal.y, z.maxY, 8, dt)
+      else if (ex.goal.y < z.minY) ex.goal.y = damp(ex.goal.y, z.minY, 8, dt)
       ex.goalRadius = clamp(ex.goalRadius, z.minRadius, z.maxRadius)
       ex.target.lerp(ex.goal, 1 - Math.exp(-6 * dt))
       ex.az = damp(ex.az, ex.goalAz, 7, dt)
       ex.polar = damp(ex.polar, ex.goalPolar, 7, dt)
       ex.radius = damp(ex.radius, ex.goalRadius, 6, dt)
       const p = parallax.current
+      // Entering explore (after a flight or from the journey): the camera pose was captured with
+      // no parallax applied, so start from zero and ease in, rather than snapping to a stale value.
+      if (lastBranch.current !== 'explore') p.az = p.polar = 0
       p.az = damp(p.az, reduced ? 0 : runtime.pointer.x * 0.05, 2, dt)
       p.polar = damp(p.polar, reduced ? 0 : runtime.pointer.y * 0.03, 2, dt)
       const az = ex.az - p.az
       const pol = clamp(ex.polar + p.polar, 0.15, 1.52)
       c.target.copy(ex.target)
       c.pos.set(Math.sin(az) * Math.sin(pol), Math.cos(pol), Math.cos(az) * Math.sin(pol)).multiplyScalar(ex.radius).add(ex.target)
-      if (c.pos.y < -42) c.pos.y = -42
+      c.pos.y = softFloor(c.pos.y, -42, 10)
       c.fov = damp(c.fov, aspect < 1 ? 60 : 50, 2, dt)
       rollTarget = clamp(-(mx * 0.04), -0.05, 0.05)
     } else {
@@ -263,8 +295,19 @@ export function CameraRig() {
       const d1z = poseM.pos.z - poseA.pos.z
       const d2x = poseB.pos.x - poseM.pos.x
       const d2z = poseB.pos.z - poseM.pos.z
-      const moving = d1x * d1x + d1z * d1z > 0.25 && d2x * d2x + d2z * d2z > 0.25
-      rollTarget = moving ? clamp(wrapAngle(Math.atan2(d2x, d2z) - Math.atan2(d1x, d1z)) * 0.9, -0.13, 0.13) : 0
+      // Bank only while actually travelling. Near a hold the step vectors shrink and their heading
+      // becomes noisy, so fade the bank out with speed instead of switching it off (that switch
+      // made the camera wobble as it settled onto an island).
+      const step = Math.min(Math.hypot(d1x, d1z), Math.hypot(d2x, d2z))
+      const travelling = smoothstep(0.5, 3, step)
+      const sp = scrollSpeed.current
+      sp.v = damp(sp.v, Math.abs(runtime.progress - sp.last) / Math.max(dt, 1e-3), 6, dt)
+      sp.last = runtime.progress
+      // Once scrolling stops (parked at an island) the horizon levels out, even where the path
+      // still curves there — that leftover bank read as the island being slightly tilted.
+      const moving = smoothstep(0.004, 0.03, sp.v)
+      rollTarget =
+        travelling > 0 ? clamp(wrapAngle(Math.atan2(d2x, d2z) - Math.atan2(d1x, d1z)) * 0.9, -0.13, 0.13) * travelling * moving : 0
 
       if (s.mode === 'journey') {
         const ch = chapterAt(runtime.progress)
@@ -277,6 +320,7 @@ export function CameraRig() {
       }
     }
 
+    lastBranch.current = branch
     c.roll = damp(c.roll, reduced ? 0 : rollTarget, 2.5, dt)
     cam.position.copy(c.pos)
     cam.up.set(0, 1, 0)

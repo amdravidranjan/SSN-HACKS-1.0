@@ -59,13 +59,64 @@ export function scrollToProgress(p: number, immediate = false) {
   } else window.scrollTo(0, y)
 }
 
+/**
+ * Journey mode: fly straight from the current view to the pose at progress `p`, instead of
+ * scrolling there (scrolling drags the camera along the designed path through every island in
+ * between). The scroll position jumps to `p` immediately while the flight owns the camera, so
+ * when the flight lands the journey resumes from exactly that pose with no snap.
+ */
+function flyToJourneyPoint(p: number, id: IslandId | 'world') {
+  const lenis = runtime.lenis
+  scrollToProgress(p, true)
+  runtime.progress = p
+  lenis?.stop() // no scrolling mid-flight; resumes on landing
+  journeyPose(p, window.innerWidth / Math.max(1, window.innerHeight), _pose)
+  // While journeyFlight is set the journey text hides; travelTarget highlights the destination.
+  useWorld.getState().set({ journeyFlight: true, travelTarget: id === 'world' ? null : id })
+  runtime.transition = {
+    toPos: _pose.pos.clone(),
+    toTarget: _pose.target.clone(),
+    toFov: _pose.fov,
+    clouds: true,
+    onDone: () => {
+      const s = useWorld.getState()
+      s.set({ journeyFlight: false, travelTarget: null })
+      if (s.mode === 'journey' && !s.panel) runtime.lenis?.start()
+    },
+  }
+}
+
+/** Progress of the opening scene ("Above the clouds, a 24-hour hackathon"). */
+const HOME_PROGRESS = 0.02
+
+/** Back to the opening scene from anywhere: closes panels, leaves explore mode, flies home. */
+export function goHome() {
+  const s = useWorld.getState()
+  if (s.mode === 'intro') return
+  if (s.panel) s.closePanel()
+  if (s.mode === 'explore') {
+    s.set({ mode: 'journey', focus: 'world', arrived: false, travelTarget: null, mapOpen: false })
+  }
+  flyToJourneyPoint(HOME_PROGRESS, 'world')
+}
+
+/**
+ * A tap on empty sky/sea (not an island, not a drag). In explore mode, when parked at an island
+ * (where the camera is confined around it), fly back out to the overview to roam freely again.
+ */
+export function tapEmptySpace() {
+  const s = useWorld.getState()
+  if (s.mode !== 'explore' || s.panel || runtime.transitionActive) return
+  if (s.focus !== 'world' && s.arrived) travelTo('world')
+}
+
 /** Travel to an island (or the world overview) in whichever mode is active. */
 export function travelTo(id: IslandId | 'world') {
   const s = useWorld.getState()
   if (s.mode === 'intro') return
   if (s.panel) s.closePanel()
   if (s.mode === 'journey') {
-    scrollToProgress(id === 'world' ? 0.405 : ISLAND_PROGRESS[id])
+    flyToJourneyPoint(id === 'world' ? 0.405 : ISLAND_PROGRESS[id], id)
     return
   }
   if (id !== 'world' && s.focus === id && s.arrived && !runtime.transitionActive) {
@@ -102,7 +153,7 @@ export function enterExplore(focus?: IslandId | 'world') {
   runtime.dayTarget = Math.max(runtime.dayTarget, 0.85)
   const chapterFocus = s.focus
   const f = focus ?? chapterFocus
-  s.set({ mode: 'explore', markersVisible: true, mapOpen: false })
+  s.set({ mode: 'explore', markersVisible: true, mapOpen: false, journeyFlight: false })
   if (f === chapterFocus && f !== 'world') {
     // Already framed by the journey: start exploring right here.
     setZoneForFocus(f)
@@ -120,7 +171,7 @@ export function enterJourney() {
   const s = useWorld.getState()
   if (s.mode !== 'explore') return
   const p = s.focus !== 'world' ? ISLAND_PROGRESS[s.focus] : 0.405
-  s.set({ mode: 'journey', arrived: false, panel: null, travelTarget: null, mapOpen: false })
+  s.set({ mode: 'journey', arrived: false, panel: null, travelTarget: null, mapOpen: false, journeyFlight: false })
   runtime.lenis?.start()
   scrollToProgress(p, true)
   runtime.progress = p
@@ -140,6 +191,10 @@ export function beginJourney() {
   if (s.started) return
   s.set({ started: true })
   window.scrollTo(0, 0)
+  // Accept scrolling straight away. While Lenis was stopped (until the rise finished) the page
+  // was clipped, so on phones the first swipe moved the page/address bar instead of the scene.
+  // The camera already blends the rise with the scroll position, so scrolling early is safe.
+  runtime.lenis?.start()
   const reduced = s.reducedMotion
   gsap.to(runtime, {
     introT: 1,
@@ -177,4 +232,73 @@ export function selectIsland(id: IslandId) {
   }
   if (s.focus === id && s.arrived) openIsland(id)
   else travelTo(id)
+}
+
+/* ── Resume after a reload ─────────────────────────────────────────────────────────────── */
+
+const SPOT_KEY = 'ssnhacks:spot'
+const SPOT_MAX_AGE = 30 * 60_000
+
+export interface Spot {
+  mode: 'journey' | 'explore'
+  progress: number
+  focus: IslandId | 'world'
+  panel: { island: IslandId; tab: string } | null
+  at: number
+}
+
+/** Remember where the visitor is (this tab only), so a reload can offer to put them back. */
+export function saveSpot() {
+  const s = useWorld.getState()
+  if (!s.introComplete || s.mode === 'intro') return
+  const spot: Spot = {
+    mode: s.mode,
+    progress: runtime.progress,
+    focus: s.focus,
+    panel: s.panel ? { island: s.panel.island, tab: s.panel.tab } : null,
+    at: Date.now(),
+  }
+  try {
+    sessionStorage.setItem(SPOT_KEY, JSON.stringify(spot))
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function savedSpot(): Spot | null {
+  try {
+    const spot = JSON.parse(sessionStorage.getItem(SPOT_KEY) ?? 'null') as Spot | null
+    if (!spot || Date.now() - spot.at > SPOT_MAX_AGE || !(spot.progress >= 0 && spot.progress <= 1)) return null
+    if (spot.focus !== 'world' && !ISLAND_MAP[spot.focus]) return null
+    return spot
+  } catch {
+    return null
+  }
+}
+
+export function forgetSpot() {
+  try {
+    sessionStorage.removeItem(SPOT_KEY)
+  } catch {
+    /* noop */
+  }
+}
+
+/** Skip the intro and fly straight back to a remembered spot. */
+export function resumeSpot(spot: Spot) {
+  const s = useWorld.getState()
+  if (s.started) return
+  gsap.killTweensOf(runtime)
+  runtime.introT = 1
+  s.set({ started: true, introComplete: true, mode: 'journey' })
+  runtime.lenis?.start()
+  if (spot.mode === 'explore') {
+    enterExplore(spot.focus)
+  } else {
+    flyToJourneyPoint(spot.progress, 'world')
+  }
+  if (spot.panel) {
+    const { island, tab } = spot.panel
+    window.setTimeout(() => useWorld.getState().openPanel(island, tab), 2600)
+  }
 }

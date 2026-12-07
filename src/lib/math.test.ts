@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Vector3 } from 'three'
-import { catmullRom, clamp, damp, easeInOutCubic, hermite, lerp, smoothstep, wrapAngle } from './math'
+import { catmullRom, clamp, damp, easeInOutCubic, hermite, lerp, smoothstep, softFloor, wrapAngle } from './math'
 import { mulberry32, rpick, rrange } from './random'
 
 describe('clamp / lerp / smoothstep', () => {
@@ -64,6 +64,28 @@ describe('wrapAngle', () => {
     expect(wrapAngle(3 * Math.PI)).toBeCloseTo(Math.PI)
     expect(wrapAngle(-Math.PI / 2)).toBeCloseTo(-Math.PI / 2)
     expect(Math.abs(wrapAngle(4 * Math.PI))).toBeCloseTo(0)
+  })
+})
+
+describe('softFloor', () => {
+  it('passes values above the band through unchanged', () => {
+    expect(softFloor(5, -42, 10)).toBe(5)
+    expect(softFloor(-32, -42, 10)).toBe(-32)
+  })
+
+  it('never goes below the floor', () => {
+    // (Far below the floor the result rounds to exactly -42 in floating point, hence >=.)
+    for (const v of [-35, -42, -60, -500]) expect(softFloor(v, -42, 10)).toBeGreaterThanOrEqual(-42)
+  })
+
+  it('is continuous and monotonic, so the camera never hits a wall', () => {
+    let prev = softFloor(-200, -42, 10)
+    for (let v = -199.9; v < 0; v += 0.1) {
+      const f = softFloor(v, -42, 10)
+      expect(f).toBeGreaterThanOrEqual(prev)
+      expect(f - prev).toBeLessThan(0.1 + 1e-9)
+      prev = f
+    }
   })
 })
 

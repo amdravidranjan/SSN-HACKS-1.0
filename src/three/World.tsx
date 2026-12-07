@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, Sparkles } from '@react-three/drei'
 import { Group, Mesh, ShaderMaterial, type Material, type Object3D } from 'three'
@@ -6,13 +6,17 @@ import { INTRO_POSE } from '@/config/journey'
 import { QUALITY, type QualityProfile } from '@/config/quality'
 import { useWorld } from '@/state/world'
 import { runtime } from '@/world/runtime'
+import { tapEmptySpace } from '@/world/navigation'
 import { Sky } from './environment/Sky'
 import { CloudSea } from './environment/CloudSea'
 import { Mountains } from './environment/Mountains'
 import { WorldClouds } from './environment/WorldClouds'
 import { Lighting } from './environment/Lighting'
 import { CameraRig } from './camera/CameraRig'
-import { Effects } from './Effects'
+
+// Post-processing is a large dependency and is off on the 'lite' tier (phones), so it is only
+// downloaded when a quality profile actually enables it.
+const Effects = lazy(() => import('./Effects').then((m) => ({ default: m.Effects })))
 import { ArrivalIsland } from './islands/ArrivalIsland'
 import { DiscoveryIsland } from './islands/DiscoveryIsland'
 import { CommerceIsland } from './islands/CommerceIsland'
@@ -66,9 +70,12 @@ function FollowMotes() {
 function Scene({ q }: { q: QualityProfile }) {
   const [step, setStep] = useState(0)
   const { gl, scene, camera } = useThree()
+  const fontsReady = useWorld((s) => s.fontsReady)
   const ready = step >= STEPS.length
 
   useEffect(() => {
+    // Island signage is painted with the brand fonts; don't build islands before they load.
+    if (!fontsReady) return
     useWorld.getState().set({ loadProgress: step / STEPS.length })
     if (ready) {
       // Warm up shader programs so the first fly-past doesn't hitch.
@@ -77,7 +84,7 @@ function Scene({ q }: { q: QualityProfile }) {
       } catch {
         /* noop */
       }
-      const id = window.setTimeout(() => useWorld.getState().set({ worldReady: true }), 250)
+      const id = window.setTimeout(() => useWorld.getState().set({ worldReady: true }), 100)
       return () => window.clearTimeout(id)
     }
     let raf2 = 0
@@ -88,7 +95,7 @@ function Scene({ q }: { q: QualityProfile }) {
       cancelAnimationFrame(raf)
       cancelAnimationFrame(raf2)
     }
-  }, [step, ready, gl, scene, camera])
+  }, [step, ready, fontsReady, gl, scene, camera])
 
   const on = (name: (typeof STEPS)[number]) => step > STEPS.indexOf(name)
   const props = { detail: q.detail, trees: q.trees }
@@ -124,7 +131,11 @@ function Scene({ q }: { q: QualityProfile }) {
       {on('islets') && <Islets density={q.islets} />}
       {q.sparkles && <FollowMotes />}
       <ShadowSetup enabled={q.shadows} ready={ready} />
-      {q.post && <Effects smaa={q.smaa} />}
+      {q.post && (
+        <Suspense fallback={null}>
+          <Effects smaa={q.smaa} />
+        </Suspense>
+      )}
     </>
   )
 }
@@ -133,6 +144,7 @@ export function World() {
   const quality = useWorld((s) => s.quality)
   const qualityAuto = useWorld((s) => s.qualityAuto)
   const q = QUALITY[quality]
+  const downAt = useRef<{ x: number; y: number } | null>(null)
   return (
     <Canvas
       dpr={q.dpr}
@@ -141,6 +153,14 @@ export function World() {
       camera={{ fov: 52, near: 1, far: 9000, position: INTRO_POSE.pos.toArray() }}
       onCreated={({ gl }) => {
         gl.setClearColor('#0a0b0c')
+      }}
+      onPointerDown={(e) => {
+        downAt.current = { x: e.clientX, y: e.clientY }
+      }}
+      /* A click/tap that hit no island. Ignore drags (looking around ends in a click event too). */
+      onPointerMissed={(e) => {
+        const d = downAt.current
+        if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) tapEmptySpace()
       }}
     >
       <PerformanceMonitor

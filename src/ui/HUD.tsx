@@ -17,11 +17,11 @@ function useLocationName() {
   const chapter = useWorld((s) => s.chapter)
   if (travel) return { name: 'In transit', sub: `Bound for ${ISLAND_MAP[travel].name}` }
   if (mode === 'explore') {
-    if (focus !== 'world' && arrived) return { name: ISLAND_MAP[focus].name, sub: ISLAND_MAP[focus].epithet }
+    if (focus !== 'world' && arrived) return { name: ISLAND_MAP[focus].name, sub: ISLAND_MAP[focus].plain }
     return { name: 'Open sky', sub: 'Above the archipelago' }
   }
   const ch = CHAPTERS.find((c) => c.id === chapter)!
-  if (ch.island) return { name: ISLAND_MAP[ch.island].name, sub: ISLAND_MAP[ch.island].epithet }
+  if (ch.island) return { name: ISLAND_MAP[ch.island].name, sub: ISLAND_MAP[ch.island].plain }
   return { name: 'The Archipelago', sub: `${ch.scene} · ${ch.title}` }
 }
 
@@ -184,7 +184,7 @@ function NavRail() {
                     active ? 'text-ivory' : hot ? 'text-ivory/90' : 'text-ivory/55',
                   )}
                 >
-                  {i.short}
+                  {i.plain}
                 </span>
                 <span className="font-mono text-[9px] text-ivory/40">{i.code}</span>
                 <span className={cx('h-px transition-all duration-500', active ? 'w-8 bg-amber' : hot ? 'w-5 bg-ivory/70' : 'w-3 bg-ivory/30')} />
@@ -226,7 +226,8 @@ function Readout() {
     return () => cancelAnimationFrame(raf)
   }, [])
   return (
-    <div className={cx('pointer-events-none fixed bottom-0 left-0 z-30 p-4 transition-opacity duration-500 sm:p-7', panel && 'opacity-0')}>
+    // Below lg the SectionBar shows where you are instead.
+    <div className={cx('pointer-events-none fixed bottom-0 left-0 z-30 p-4 transition-opacity duration-500 max-lg:hidden sm:p-7', panel && 'opacity-0')}>
       <div className="text-shadow-world">
         <div className="hud-label !text-ivory/65">Current location</div>
         <div key={loc.name} className="mt-1.5 font-serif text-[26px] leading-none text-ivory sm:text-[32px]" style={{ animation: 'marker-in 0.7s cubic-bezier(0.22,1,0.36,1) both' }}>
@@ -267,12 +268,12 @@ function Hints() {
     mode === 'explore'
       ? coarse
         ? ['Drag — look', 'Pinch — zoom', 'Tap island — travel']
-        : ['Drag — look', 'WASD — move', 'Space / Shift — rise · fall', 'Scroll — zoom', 'Esc — exit']
+        : ['Drag — look', 'WASD — move', 'Space / Shift — up · down', 'Scroll — zoom', '1–7 — islands', 'Esc — guided tour']
       : coarse
         ? ['Swipe — journey', 'Tap island — travel']
-        : ['Scroll — journey', 'M — world map', 'Click an island — travel']
+        : ['Scroll — journey', '1–7 — jump to island', 'M — world map', 'Click an island — travel']
   return (
-    <div className={cx('pointer-events-none fixed inset-x-0 bottom-6 z-20 hidden justify-center transition-opacity duration-500 md:flex', panel && 'opacity-0')}>
+    <div className={cx('pointer-events-none fixed inset-x-0 bottom-6 z-20 hidden justify-center transition-opacity duration-500 lg:flex', panel && 'opacity-0')}>
       <div className="flex items-center gap-4 font-mono text-[9px] tracking-[0.24em] text-ivory/55 uppercase text-shadow-world">
         {items.map((t, i) => (
           <span key={t} className="flex items-center gap-4">
@@ -291,7 +292,8 @@ function CornerControls() {
   const set = useWorld((s) => s.set)
   const panel = useWorld((s) => s.panel)
   return (
-    <div className={cx('fixed right-4 bottom-4 z-30 flex items-center gap-2 transition-opacity duration-500 sm:right-7 sm:bottom-7', panel && 'pointer-events-none opacity-0')}>
+    // Below lg the SectionBar occupies the bottom edge, so sit just above it.
+    <div className={cx('fixed right-4 bottom-[76px] z-30 flex items-center gap-2 transition-opacity duration-500 sm:right-7 lg:bottom-7', panel && 'pointer-events-none opacity-0')}>
       {mode === 'journey' && (
         <button
           type="button"

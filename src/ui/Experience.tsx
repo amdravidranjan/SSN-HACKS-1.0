@@ -6,7 +6,7 @@ import { ISLAND_ORDER, type IslandId } from '@/config/world'
 import { ISLAND_PROGRESS, JOURNEY_LENGTH_VH } from '@/config/journey'
 import { useWorld } from '@/state/world'
 import { runtime } from '@/world/runtime'
-import { enterJourney, scrollToProgress, selectIsland } from '@/world/navigation'
+import { enterJourney, saveSpot, scrollToProgress, selectIsland } from '@/world/navigation'
 import { World } from '@/three/World'
 import { Intro } from './Intro'
 import { HUD } from './HUD'
@@ -15,6 +15,7 @@ import { Panel } from './Panel'
 import { WorldMap } from './WorldMap'
 import { TransitionVeil } from './TransitionVeil'
 import { TouchControls } from './TouchControls'
+import { ExploreExit, SectionBar } from './SectionBar'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -52,7 +53,10 @@ const DEEP_LINKS: Record<string, [IslandId, string]> = {
 function useScrollJourney(spacer: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const reduced = useWorld.getState().reducedMotion
-    const lenis = new Lenis({ lerp: reduced ? 1 : 0.075, wheelMultiplier: 0.8, touchMultiplier: 1.1 })
+    // Touch devices: let Lenis drive touch scrolling (syncTouch). It scrolls programmatically, so the
+    // browser's address bar doesn't collapse and eat the first swipe instead of moving the scene.
+    const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false
+    const lenis = new Lenis({ lerp: reduced ? 1 : 0.075, wheelMultiplier: 0.8, touchMultiplier: 1.1, syncTouch: touch })
     runtime.lenis = lenis
     lenis.stop()
     window.scrollTo(0, 0)
@@ -106,6 +110,23 @@ function useGlobalKeys() {
   }, [])
 }
 
+/** Keep a note of where the visitor is, so a reload can offer to put them back there. */
+function useRememberSpot() {
+  useEffect(() => {
+    const onHide = () => document.visibilityState === 'hidden' && saveSpot()
+    window.addEventListener('pagehide', saveSpot)
+    window.addEventListener('beforeunload', saveSpot)
+    document.addEventListener('visibilitychange', onHide)
+    const id = window.setInterval(saveSpot, 4000)
+    return () => {
+      window.removeEventListener('pagehide', saveSpot)
+      window.removeEventListener('beforeunload', saveSpot)
+      document.removeEventListener('visibilitychange', onHide)
+      window.clearInterval(id)
+    }
+  }, [])
+}
+
 function useDeepLink() {
   const ready = useWorld((s) => s.worldReady)
   useEffect(() => {
@@ -131,6 +152,7 @@ export function Experience() {
   useScrollJourney(spacer)
   useGlobalKeys()
   useDeepLink()
+  useRememberSpot()
 
   useEffect(() => {
     if (!hovered) document.body.style.cursor = ''
@@ -153,6 +175,8 @@ export function Experience() {
       <JourneyOverlay />
       <ExploreInterface />
       <HUD />
+      <SectionBar />
+      <ExploreExit />
       <WorldMap />
       <TouchControls />
       <Panel />
