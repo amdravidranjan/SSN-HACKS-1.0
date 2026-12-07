@@ -6,7 +6,7 @@ import { ISLAND_ORDER, type IslandId } from '@/config/world'
 import { ISLAND_PROGRESS, JOURNEY_LENGTH_VH } from '@/config/journey'
 import { useWorld } from '@/state/world'
 import { runtime } from '@/world/runtime'
-import { enterJourney, scrollToProgress, selectIsland } from '@/world/navigation'
+import { enterJourney, saveSpot, scrollToProgress, selectIsland } from '@/world/navigation'
 import { World } from '@/three/World'
 import { Intro } from './Intro'
 import { HUD } from './HUD'
@@ -110,6 +110,23 @@ function useGlobalKeys() {
   }, [])
 }
 
+/** Keep a note of where the visitor is, so a reload can offer to put them back there. */
+function useRememberSpot() {
+  useEffect(() => {
+    const onHide = () => document.visibilityState === 'hidden' && saveSpot()
+    window.addEventListener('pagehide', saveSpot)
+    window.addEventListener('beforeunload', saveSpot)
+    document.addEventListener('visibilitychange', onHide)
+    const id = window.setInterval(saveSpot, 4000)
+    return () => {
+      window.removeEventListener('pagehide', saveSpot)
+      window.removeEventListener('beforeunload', saveSpot)
+      document.removeEventListener('visibilitychange', onHide)
+      window.clearInterval(id)
+    }
+  }, [])
+}
+
 function useDeepLink() {
   const ready = useWorld((s) => s.worldReady)
   useEffect(() => {
@@ -135,6 +152,7 @@ export function Experience() {
   useScrollJourney(spacer)
   useGlobalKeys()
   useDeepLink()
+  useRememberSpot()
 
   useEffect(() => {
     if (!hovered) document.body.style.cursor = ''

@@ -81,7 +81,7 @@ function flyToJourneyPoint(p: number, id: IslandId | 'world') {
     onDone: () => {
       const s = useWorld.getState()
       s.set({ journeyFlight: false, travelTarget: null })
-      if (s.mode === 'journey') runtime.lenis?.start()
+      if (s.mode === 'journey' && !s.panel) runtime.lenis?.start()
     },
   }
 }
@@ -232,4 +232,73 @@ export function selectIsland(id: IslandId) {
   }
   if (s.focus === id && s.arrived) openIsland(id)
   else travelTo(id)
+}
+
+/* ── Resume after a reload ─────────────────────────────────────────────────────────────── */
+
+const SPOT_KEY = 'ssnhacks:spot'
+const SPOT_MAX_AGE = 30 * 60_000
+
+export interface Spot {
+  mode: 'journey' | 'explore'
+  progress: number
+  focus: IslandId | 'world'
+  panel: { island: IslandId; tab: string } | null
+  at: number
+}
+
+/** Remember where the visitor is (this tab only), so a reload can offer to put them back. */
+export function saveSpot() {
+  const s = useWorld.getState()
+  if (!s.introComplete || s.mode === 'intro') return
+  const spot: Spot = {
+    mode: s.mode,
+    progress: runtime.progress,
+    focus: s.focus,
+    panel: s.panel ? { island: s.panel.island, tab: s.panel.tab } : null,
+    at: Date.now(),
+  }
+  try {
+    sessionStorage.setItem(SPOT_KEY, JSON.stringify(spot))
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function savedSpot(): Spot | null {
+  try {
+    const spot = JSON.parse(sessionStorage.getItem(SPOT_KEY) ?? 'null') as Spot | null
+    if (!spot || Date.now() - spot.at > SPOT_MAX_AGE || !(spot.progress >= 0 && spot.progress <= 1)) return null
+    if (spot.focus !== 'world' && !ISLAND_MAP[spot.focus]) return null
+    return spot
+  } catch {
+    return null
+  }
+}
+
+export function forgetSpot() {
+  try {
+    sessionStorage.removeItem(SPOT_KEY)
+  } catch {
+    /* noop */
+  }
+}
+
+/** Skip the intro and fly straight back to a remembered spot. */
+export function resumeSpot(spot: Spot) {
+  const s = useWorld.getState()
+  if (s.started) return
+  gsap.killTweensOf(runtime)
+  runtime.introT = 1
+  s.set({ started: true, introComplete: true, mode: 'journey' })
+  runtime.lenis?.start()
+  if (spot.mode === 'explore') {
+    enterExplore(spot.focus)
+  } else {
+    flyToJourneyPoint(spot.progress, 'world')
+  }
+  if (spot.panel) {
+    const { island, tab } = spot.panel
+    window.setTimeout(() => useWorld.getState().openPanel(island, tab), 2600)
+  }
 }
