@@ -198,9 +198,9 @@ export function beginJourney() {
   const reduced = s.reducedMotion
   gsap.to(runtime, {
     introT: 1,
-    duration: reduced ? 1 : 3.8,
+    duration: reduced ? 1.2 : 6.2,
     ease: 'power2.inOut',
-    delay: reduced ? 0 : 0.3,
+    delay: reduced ? 0 : 0.9,
     onComplete: () => {
       useWorld.getState().set({ introComplete: true, mode: 'journey' })
       runtime.lenis?.start()

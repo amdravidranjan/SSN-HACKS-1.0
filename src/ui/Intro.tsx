@@ -27,7 +27,7 @@ export function Intro() {
   }, [])
   useEffect(() => {
     if (!started) return
-    const id = window.setTimeout(() => setGone(true), 1900)
+    const id = window.setTimeout(() => setGone(true), 3400)
     return () => window.clearTimeout(id)
   }, [started])
   useEffect(() => {
@@ -50,13 +50,13 @@ export function Intro() {
     <div
       className={cx(
         'fixed inset-0 z-[60] overflow-hidden bg-black transition-opacity ease-[var(--ease-world)]',
-        started ? 'pointer-events-none opacity-0 duration-[1500ms] [transition-delay:300ms]' : 'opacity-100 duration-700',
+        started ? 'pointer-events-none opacity-0 duration-[2600ms] [transition-delay:700ms]' : 'opacity-100 duration-700',
       )}
     >
       {/* The distant light */}
       <div className="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2">
         <div
-          className={cx('transition-transform ease-[cubic-bezier(0.7,0,0.2,1)]', started ? 'scale-[90] duration-[1500ms]' : 'scale-100 duration-700')}
+          className={cx('transition-transform ease-[cubic-bezier(0.7,0,0.2,1)]', started ? 'scale-[90] duration-[2400ms]' : 'scale-100 duration-700')}
         >
           <div
             className="size-2 rounded-full bg-[#fff4e2]"
