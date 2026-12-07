@@ -72,6 +72,8 @@ function buildTransition(req: TransitionRequest, pos: Vector3, target: Vector3, 
 export function CameraRig() {
   const { camera, gl, size } = useThree()
   const cur = useRef({ pos: runtime.camPos.clone(), target: runtime.camTarget.clone(), fov: 52, roll: 0 })
+  // Scroll speed (progress per second), smoothed: banking only happens while actually moving.
+  const scrollSpeed = useRef({ last: runtime.progress, v: 0 })
   const parallax = useRef({ az: 0, polar: 0 })
   const lastBranch = useRef<'transition' | 'explore' | 'journey'>('journey')
   const active = useRef<ActiveTransition | null>(null)
@@ -102,8 +104,14 @@ export function CameraRig() {
       if (pointers.size === 2) pinch = spread()
     }
     const move = (e: PointerEvent) => {
-      runtime.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
-      runtime.pointer.y = (e.clientY / window.innerHeight) * 2 - 1
+      // Mouse-only parallax. On touch, the "pointer" is wherever the finger last was, which left
+      // the camera parked slightly askew after arriving at an island.
+      if (e.pointerType !== 'mouse') {
+        runtime.pointer.x = runtime.pointer.y = 0
+      } else {
+        runtime.pointer.x = (e.clientX / window.innerWidth) * 2 - 1
+        runtime.pointer.y = (e.clientY / window.innerHeight) * 2 - 1
+      }
       if (!pointers.has(e.pointerId)) return
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       if (!exploring()) return
@@ -292,7 +300,14 @@ export function CameraRig() {
       // made the camera wobble as it settled onto an island).
       const step = Math.min(Math.hypot(d1x, d1z), Math.hypot(d2x, d2z))
       const travelling = smoothstep(0.5, 3, step)
-      rollTarget = travelling > 0 ? clamp(wrapAngle(Math.atan2(d2x, d2z) - Math.atan2(d1x, d1z)) * 0.9, -0.13, 0.13) * travelling : 0
+      const sp = scrollSpeed.current
+      sp.v = damp(sp.v, Math.abs(runtime.progress - sp.last) / Math.max(dt, 1e-3), 6, dt)
+      sp.last = runtime.progress
+      // Once scrolling stops (parked at an island) the horizon levels out, even where the path
+      // still curves there — that leftover bank read as the island being slightly tilted.
+      const moving = smoothstep(0.004, 0.03, sp.v)
+      rollTarget =
+        travelling > 0 ? clamp(wrapAngle(Math.atan2(d2x, d2z) - Math.atan2(d1x, d1z)) * 0.9, -0.13, 0.13) * travelling * moving : 0
 
       if (s.mode === 'journey') {
         const ch = chapterAt(runtime.progress)
